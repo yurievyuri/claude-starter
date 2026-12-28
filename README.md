@@ -14,7 +14,7 @@ projects built on it go better.
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-**Current version:** 0.1, 28 December 2026. See [what changed](CHANGELOG.md)
+**Current version:** 0.1.1, 28 December 2026. See [what changed](CHANGELOG.md)
 and [how to change a rule](CONTRIBUTING.md).
 
 ## What changes in a rule
@@ -137,10 +137,11 @@ The counts on 28 December 2026, from `lint-rules.py --stats`:
 | of them `[taken on faith]` | 102 |
 | Explicit "checked by" markers | 48 |
 
-Of the six skills, only `start-project` has been run, once, on an empty
-project with Claude Code 2.1.358, and not in full: its step "before the
-first line" was skipped and its version check had no network. The other
-five have not been run.
+Of the six skills, only `start-project` has been run: twice, on an empty
+project with Claude Code 2.1.358, and not in full. Its step "before the
+first line" was skipped and its version check had no network. Both runs
+found defects in the skill; it has not been run since the second fix. The
+other five have not been run.
 
 Two more things follow from the table. Fewer than a third of the rules name
 their check in a marked line; the rest name it inside the text or rest on
@@ -150,7 +151,7 @@ column of [the table](docs/stacks.md) once you have a stack.
 
 Three reviews are on record. The first was a simulation by an assistant that
 had helped write the rules. The two latest were run by an AI model in a
-separate process and produced 48 and 41 findings. Of those, 23 are still
+separate process and produced 48 and 41 findings. Of those, 15 are still
 open and need the author's decision; they are listed in
 [the review log](docs/cold-review-log.md). None of the three was fully cold,
 and the log says why.

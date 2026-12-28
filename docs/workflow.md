@@ -153,7 +153,8 @@ results (escaping, config by line numbers, blind `git add`) are in
 review burns the same as the ritual of tests. An empty result is ambiguous:
 it got clean — or the reviewer got used to it and skims. Three reviews in a
 row with no findings are the trigger condition: a known defect is planted in
-the next one ("the check is checked by a fake", "tests"). Found — the review
+the next one ("the check is checked by a fake", "tests"); a suite or a gate
+that stays empty three times is treated the same way. Found — the review
 is alive, the frequency can be thinned: clean because it is clean; not found
 — the review has gone blind, the angle is fixed, the review is not
 cancelled. A finding is what changed the plan or the code; a remark for the

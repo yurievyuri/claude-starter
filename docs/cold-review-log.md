@@ -177,3 +177,15 @@ open in total**. The new ones:
 12. no single list of what a plan contains;
 13. the digest plants a defect after three empty runs of "a suite, a
     review, a gate", while "workflow" does so only for reviews.
+
+Closed later the same day, 8 — each settled by the text itself, none by a
+new requirement; the wording is the assistant's and waits for the author's
+eye: "fitness", "resource descriptor" and "operation" got a gloss (review
+#2, items 1 and 2); the digest now says what its incident paid for, and
+"workflow" covers a suite and a gate (review #2, item 3; item 13 above);
+where a developer's local database fits (review #2, item 9); the external
+call as a step before the transaction (item 1 above); transition events
+without subscribers against "a catalogue of noise" (item 2); "staging" as
+an environment, with the branch named as a branch (item 6). **15 findings
+remain open**: review #2, items 4–8 and 10; this review, items 3–5 and
+7–12.

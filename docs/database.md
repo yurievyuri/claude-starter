@@ -65,7 +65,9 @@ migration.
 `[taken on faith]` **Production**; **staging** — permanent, with a snapshot
 of the production schema, the deploy gate; **the CI database** — an
 ephemeral container per run, from scratch. All three live on **one migration
-chain** — only the connection string differs:
+chain** — only the connection string differs. A developer's local database
+is not a fourth environment: it is the CI database run by hand, built from
+scratch by the same chain, and nothing is true only there:
 
 - CI runs the migrations from scratch (catches a broken chain) and on a
   snapshot of the production schema filled to production-like volumes with

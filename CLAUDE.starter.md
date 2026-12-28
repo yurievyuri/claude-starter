@@ -191,7 +191,9 @@ will call on it. A "read-only" port is a meaningful thing.
 **Safe behaviour is the default, not a manual assembly.** `[inherited]`
 If a protection can be left unwired, one day it will be. The Composition Root
 — the one place where the object graph is assembled — exposes operations,
-not use cases; the unsafe path is inexpressible.
+not use cases: an operation is a use case already wrapped in its
+protections, and the bare one is not reachable from outside. The unsafe
+path is inexpressible.
 *Reread at every new USE CASE, not at every new implementation of a mechanism*
 (appendix, item 1).
 
@@ -433,11 +435,12 @@ single-user mode ("users").
 
 **A pass: one entry check instead of copies per use case.** `[inherited]`
 `AccessGuard` (hereafter the **pass**) collects access right, ownership, role
-("users") and fitness into **one type**, and the resource descriptor is
-obtained ONLY through it. Not "the rule moved to a function", but a rule that
-**cannot be skipped anywhere**. The most expensive inherited lesson: checks
-copied into three use cases mean that "fix it" is fixing one copy of three
-(appendix, item 3).
+("users") and fitness — the resource is in a state that allows the action —
+into **one type**, and the resource descriptor, the object a use case needs
+in order to touch the resource, is obtained ONLY through it. Not "the rule
+moved to a function", but a rule that **cannot be skipped anywhere**. The
+most expensive inherited lesson: checks copied into three use cases mean
+that "fix it" is fixing one copy of three (appendix, item 3).
 *As a noun for access, "the pass" means only this; a "deletion pass" or a
 "revision pass" is an ordinary pass over the text.*
 

@@ -4,6 +4,20 @@ The version is in `README.md`. A change to what a rule requires raises the
 second number; fixes that leave the requirements as they were raise the
 third.
 
+## 0.1.1 · 28 December 2026
+
+- Eight open review findings closed by wording the text already implied:
+  glosses for "fitness", "resource descriptor" and "operation"; where a
+  developer's local database fits; the external call as a step before the
+  transaction; transition events without subscribers; "staging" as an
+  environment only; the planted defect for a suite and a gate. 15 findings
+  remain open.
+- `start-project` skill, after a second run: commit the rules before
+  changing them; what to do when a version cannot be checked; remove every
+  reference to a deleted rule, not only its name in the pointer lists; keep
+  a sentence of a deleted rule that still applies.
+- README: the clone address.
+
 ## 0.1.0 · 28 December 2026
 
 The first edition in English. It has not been used on a project yet.

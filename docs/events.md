@@ -37,9 +37,12 @@ What frameworks call pre-events (`before_save`, `pre_persist`,
 "Before" and "during" live at the use case boundary: a command pipeline with
 one ordered list of middleware in bootstrap — the place where the pass and
 boundary validation ("model and data") are invoked, followed by transaction,
-logging and timing. "After" is raised by the aggregate (`record(OrderPlaced)`)
-and handed over by the `UnitOfWork`. Replacing the execution is a port
-decorator ("OOP"), visible in the container assembly. Hooks like
+logging and timing. A use case that calls an external system without
+rollback makes that call in its own step, which the list places before the
+transaction ("one capability"). "After" is raised by the aggregate
+(`record(OrderPlaced)`) and handed over by the `UnitOfWork`. Replacing the
+execution is a port decorator ("OOP"), visible in the container assembly.
+Hooks like
 `Method::onBefore` / `onAfter` at "important places" in the code make a
 method's behaviour a function of whoever is subscribed today, and the method's
 name a contract that a rename breaks: the control flow stops being readable
@@ -266,7 +269,8 @@ real one never.
   first one's fact ("a module does not reach inside another"); before it, an
   event with one subscriber is a call, and state transition events stay in
   the registry without subscribers — for the catalogue and the future second
-  module;
+  module. That is not the "catalogue of noise": the set is closed by the
+  enum and held by the test, so it cannot grow by habit;
 - **a broker outside the database** — not before the in-database queue hits
   a measured limit ("measurements") or a consumer outside the database
   appears; the choice is an ADR by stack, not here;

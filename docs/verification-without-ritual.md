@@ -45,7 +45,8 @@ row, plant a defect it is obliged to catch. Caught — the check is alive and
 the quiet was honest: you may thin its cadence with a clear conscience.
 Missed — the check went blind: fix the check, do not cancel it; its empty
 runs meant nothing. Never thin without planting: saving and blindness look
-identical from outside. *Paid for:* an edit to a mutation list silently cut
+identical from outside. *Paid for (the blind check; planting itself is still
+taken on faith, see "workflow"):* an edit to a mutation list silently cut
 31 mutations of 89 — the report said "53 of 53 killed". A check that
 vanishes is worse than a check that fails: the failure is visible.
 

@@ -82,14 +82,15 @@ surfaces must disappear here" is high-yield.
 ## 4. Don't let patterns run unexamined
 
 **Each action needs a reason for *this* case.** Late in a session, routines
-harden into reflexes: run the suite, open the branch, route through the staging
-line. Ask what this specific change requires. A reflex applied to the wrong
-change is indistinguishable from carelessness.
+harden into reflexes: run the suite, open the branch, route through the
+branch that feeds staging. Ask what this specific change requires. A reflex
+applied to the wrong change is indistinguishable from carelessness.
 
 **Route changes by what they carry, not by habit.** If there is nothing to
 observe on a staging environment — docs, rules, tooling config, CI — it belongs
 in the trunk. Check how branches actually reach the trunk in this project: if
-staging is copied rather than merged, anything landed only there is stranded.
+the branch that feeds staging is copied rather than merged, anything landed
+only there is stranded.
 
 ## 5. Tooling hazards that produce false results
 
