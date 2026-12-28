@@ -44,6 +44,14 @@ expect "over-wide line" 1 "wide (limit 84)"
 fresh; printf '\n\xd0\x9f\xd1\x80\xd0\xb8\xd0\xb2\xd0\xb5\xd1\x82\n' >> "$TMP/c/docs/users.md"
 expect "non-English text" 1 "Cyrillic text"
 
+fresh; sed -i 's/^- \[ \] modules with inward/- [x] modules with inward/' \
+  "$TMP/c/CLAUDE.starter.md"
+expect "a ticked checklist item passes" 0 "0 errors"
+
+fresh; mkdir -p "$TMP/c/docs/adr"
+printf '# \xd0\xa1\xd1\x82\xd0\xb5\xd0\xba\n' > "$TMP/c/docs/adr/0001-stack.md"
+expect "non-English ADR" 1 "Cyrillic text"
+
 fresh; sed -i '/^\*Author/d' "$TMP/c/docs/users.md"
 expect "missing author line" 1 "author line appears 0 times"
 

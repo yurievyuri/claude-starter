@@ -175,8 +175,8 @@ test — the spike threshold fires on a fake.
 ## Where the rules end
 
 - **the whole "web application" set — from the first browser client;** an
-  API without a browser takes passwords, brute force, headers, SSRF and
-  milestones, but not escaping, cookies and CSRF;
+  API without a browser takes passwords, brute force, headers, uploads,
+  SSRF and milestones, but not escaping, cookies and CSRF;
 - **DAST** (a scanner like ZAP baseline in CI) — **trigger condition:** the
   first public address; before it there is nothing to scan;
 - **ASVS level 1** is a source of questions for the revision

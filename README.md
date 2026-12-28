@@ -14,7 +14,7 @@ projects built on it go better.
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-**Current version:** 0.1.1, 28 December 2026. See [what changed](CHANGELOG.md)
+**Current version:** 0.1.2, 28 December 2026. See [what changed](CHANGELOG.md)
 and [how to change a rule](CONTRIBUTING.md).
 
 ## What changes in a rule
@@ -137,10 +137,10 @@ The counts on 28 December 2026, from `lint-rules.py --stats`:
 | of them `[taken on faith]` | 102 |
 | Explicit "checked by" markers | 48 |
 
-Of the six skills, only `start-project` has been run: twice, on an empty
-project with Claude Code 2.1.358, and not in full. Its step "before the
-first line" was skipped and its version check had no network. Both runs
-found defects in the skill; it has not been run since the second fix. The
+Of the six skills, only `start-project` has been run: three times, on an
+empty project with Claude Code 2.1.358, and not in full. Its step "before
+the first line" was skipped and its version check had no network. Every run
+found defects in the skill; it has not been run since the third fix. The
 other five have not been run.
 
 Two more things follow from the table. Fewer than a third of the rules name

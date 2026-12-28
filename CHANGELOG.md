@@ -4,6 +4,16 @@ The version is in `README.md`. A change to what a rule requires raises the
 second number; fixes that leave the requirements as they were raise the
 third.
 
+## 0.1.2 · 28 December 2026
+
+- Linter: a ticked checklist item no longer fails on width; ADRs in
+  `docs/adr/` are checked for language. Both have a planted case in
+  `test-lint-rules.sh`.
+- `docs/security.md`: an API without a browser keeps the upload rule too.
+- `start-project` skill, after a third run: what else goes stale when the
+  stack table is collapsed, where a kept sentence goes, when to add the
+  linter to CI, which debt rows come due, one commit at the end.
+
 ## 0.1.1 · 28 December 2026
 
 - Eight open review findings closed by wording the text already implied:

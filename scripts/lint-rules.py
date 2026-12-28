@@ -13,7 +13,7 @@ Checks what can be checked mechanically; exits 1 on any error.
      heading in the docs/ file that list points to;
   5. line width <= 84, except tables, checklists, quotes and author lines;
   6. no triple blank lines;
-  7. English only: no Cyrillic anywhere;
+  7. English only: no Cyrillic anywhere, docs/adr/ included;
   8. the author line appears exactly once in every document of the rules;
   9. a rule tagged [verified] requires docs/findings.md to exist;
  10. an origin tag is not split across two lines (a reflow does that, and
@@ -158,7 +158,7 @@ for path in prose_files:
     for n, l in enumerate(lines, 1):
         if l.startswith("*Author"):
             authors += 1
-        exempt = l.startswith(("|", "*Author", "- [ ]", "      ", "> "))
+        exempt = l.startswith(("|", "*Author", "- [ ]", "- [x]", "      ", "> "))
         if len(l) > WIDTH and not exempt:
             err(path, n, f"line is {len(l)} wide (limit {WIDTH})")
         if re.search("[\u0400-\u04FF]", l):
@@ -171,7 +171,8 @@ for path in prose_files:
     for n, l in enumerate(lines, 1):
         if re.search(r"`\[(taken|taken on)$", l):
             err(path, n, "origin tag is split across two lines")
-for path in project_docs:
+# ADRs are the project's own too; they sit one level down, in docs/adr/.
+for path in project_docs + sorted((REPO / "docs" / "adr").glob("*.md")):
     for n, l in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
         if re.search("[\u0400-\u04FF]", l):
             err(path, n, "Cyrillic text (the canon is English)")
