@@ -1,0 +1,12 @@
+name: lint-rules
+on:
+  push:
+  pull_request:
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 scripts/lint-rules.py
+      - run: bash scripts/test-lint-rules.sh
+      - run: for f in scripts/*.sh; do bash -n "$f"; done

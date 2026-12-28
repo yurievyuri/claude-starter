@@ -1,0 +1,79 @@
+#!/usr/bin/env bash
+# The check is checked by a fake: every defect the linter claims to catch is
+# planted in a copy of the rules, and the linter must fail on it with the
+# expected message. Also adopts the rules into an empty project and lints
+# the result. Exits 1 if any expectation does not hold.
+set -uo pipefail
+SRC="$(cd "$(dirname "$0")/.." && pwd)"
+TMP="$(mktemp -d "$SRC/.lint-test.XXXXXX")"
+trap 'rm -rf "$TMP"' EXIT
+FAILED=0
+
+fresh() { rm -rf "$TMP/c"; mkdir "$TMP/c"; cp -r "$SRC/CLAUDE.starter.md" \
+  "$SRC/README.md" "$SRC/CONTRIBUTING.md" "$SRC/docs" "$SRC/scripts" "$TMP/c/"; }
+
+# expect <name> <exit-code> <message-substring>
+expect() {
+  local out code
+  out="$(python3 "$TMP/c/scripts/lint-rules.py" "$TMP/c" 2>&1)"; code=$?
+  if [[ $code -ne $2 ]] || ! grep -qF -- "$3" <<<"$out"; then
+    echo "FAIL: $1 (exit $code, wanted $2 and '$3')"; FAILED=1
+  else
+    echo "ok:   $1"
+  fi
+}
+
+fresh; expect "clean copy passes" 0 "0 errors"
+
+fresh; sed -i 's/^## 17\. Debt/## Debt/' "$TMP/c/CLAUDE.starter.md"
+expect "missing section" 1 "section 17 is missing"
+
+fresh; sed -i 's/(appendix, item 1)\./(appendix, item 41)./' "$TMP/c/CLAUDE.starter.md"
+expect "dangling appendix reference" 1 "appendix item 41 does not exist"
+
+fresh; sed -i 's/^- Health is a route, not a guess$/- Health is a road, not a guess/' \
+  "$TMP/c/CLAUDE.starter.md"
+expect "pointer name without a rule" 1 "no rule named 'Health is a road"
+
+fresh; printf '# x\n' > "$TMP/c/docs/stray.md"
+expect "docs file outside the table" 1 "no entry in the root's document table"
+
+fresh; printf '\n%0100d\n' 0 >> "$TMP/c/docs/users.md"
+expect "over-wide line" 1 "wide (limit 84)"
+
+fresh; printf '\n\xd0\x9f\xd1\x80\xd0\xb8\xd0\xb2\xd0\xb5\xd1\x82\n' >> "$TMP/c/docs/users.md"
+expect "non-English text" 1 "Cyrillic text"
+
+fresh; sed -i '/^\*Author/d' "$TMP/c/docs/users.md"
+expect "missing author line" 1 "author line appears 0 times"
+
+fresh; sed -i 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited\]`/**A commit is not done until it is pushed.** `[verified]`/' \
+  "$TMP/c/docs/workflow.md"
+expect "verified without findings" 1 "docs/findings.md does not exist"
+
+fresh; printf '\n**A planted rule with a broken tag.** `[taken on\nfaith]` Text.\n' >> "$TMP/c/docs/users.md"
+expect "origin tag split across lines" 1 "origin tag is split across two lines"
+
+fresh; sed -i 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited\]`/**A commit is not done until it is pushed.**/' \
+  "$TMP/c/docs/workflow.md"
+expect "rule without a tag (warning)" 0 "rule paragraph without an origin tag"
+
+# Adoption: an empty project gets a set that lints clean, and a project's own
+# documents do not trip the checks meant for the rules.
+mkdir "$TMP/p"
+if bash "$SRC/scripts/adopt.sh" "$TMP/p" >/dev/null 2>&1; then
+  echo "ok:   adopt into an empty project"
+else
+  echo "FAIL: adopt into an empty project"; FAILED=1
+fi
+rm -rf "$TMP/c"; mv "$TMP/p" "$TMP/c"
+printf '# Brief\n\n%0100d\n' 0 > "$TMP/c/docs/brief-orders.md"
+printf '# Findings\n' > "$TMP/c/docs/findings.md"
+expect "project documents are not held to rule checks" 0 "0 errors"
+if bash "$SRC/scripts/adopt.sh" "$TMP/c" >/dev/null 2>&1; then
+  echo "FAIL: adopt must refuse to overwrite"; FAILED=1
+else
+  echo "ok:   adopt refuses to overwrite"
+fi
+
+exit $FAILED

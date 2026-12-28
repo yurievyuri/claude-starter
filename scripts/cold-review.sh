@@ -1,0 +1,94 @@
+#!/usr/bin/env bash
+# Cold review runner. Spawns a FRESH headless Claude context (`claude -p`)
+# so the reviewer has no session history: coldness is a property of the
+# process boundary, not of a promise. See docs/cold-review.md for the why.
+#
+# Usage:
+#   scripts/cold-review.sh full            # document, full package
+#   scripts/cold-review.sh min             # document, subject only
+#   scripts/cold-review.sh full <feature>  # task: brief+plan+registry+structure+prior-art
+#   scripts/cold-review.sh min <feature>   # task: brief+plan only
+#
+# Output goes to stdout and docs/cold-review-runs/. A human curates findings
+# into docs/cold-review-log.md; the fix/reject verdict is never automated.
+
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+
+MODE="${1:?usage: cold-review.sh full|min [feature]}"
+FEATURE="${2:-}"
+HANDOFF="docs/cold-review-handoff.md"
+ROOT="CLAUDE.starter.md" # the starter repo; an adopting project uses CLAUDE.md
+[[ -f "$ROOT" ]] || ROOT="CLAUDE.md"
+RUNS="docs/cold-review-runs"
+
+[[ "$MODE" == "full" || "$MODE" == "min" ]] || { echo "mode must be full|min" >&2; exit 1; }
+[[ -f "$HANDOFF" ]] || { echo "missing $HANDOFF" >&2; exit 1; }
+
+# The reviewer text lives ONLY in the handoff file — single source of truth.
+KIND="document"; [[ -z "$FEATURE" ]] || KIND="task"
+PROMPT="$(awk -v k="$KIND" '$0 ~ "^## Text for the reader: " k {f=1;next}
+                            /^## /{f=0} f' "$HANDOFF")"
+[[ -n "$PROMPT" ]] || { echo "reviewer text ($KIND) not found in $HANDOFF" >&2; exit 1; }
+
+declare -a FILES
+if [[ -z "$FEATURE" ]]; then
+  SUBJECT="document"
+  if [[ "$MODE" == "full" ]]; then
+    FILES=("$ROOT")
+    while IFS= read -r f; do FILES+=("$f"); done \
+      < <(find docs -maxdepth 1 -name '*.md' ! -name 'cold-review-log.md' | sort)
+  else
+    FILES=("$ROOT")
+  fi
+else
+  SUBJECT="task-$FEATURE"
+  if [[ "$MODE" == "full" ]]; then
+    FILES=("$ROOT")
+    while IFS= read -r f; do FILES+=("$f"); done \
+      < <(find docs -maxdepth 1 -name '*.md' ! -name 'cold-review-log.md' \
+            ! -name 'brief-*' ! -name 'plan-*' | sort)
+    FILES+=("docs/brief-$FEATURE.md" "docs/plan-$FEATURE.md")
+    for f in docs/capabilities.md docs/structure.md docs/prior-art.md; do
+      [[ " ${FILES[*]} " == *" $f "* ]] || FILES+=("$f")
+    done
+  else
+    FILES=("docs/brief-$FEATURE.md" "docs/plan-$FEATURE.md")
+  fi
+fi
+
+# Anchor guard: past findings must never reach the reviewer.
+for f in "${FILES[@]}"; do
+  [[ "$f" == *cold-review-log* || "$f" == *cold-review-runs* ]] \
+    && { echo "log leaked into package: $f" >&2; exit 1; }
+done
+
+# Full mode: every file must exist. Min mode: absence is part of the probe.
+PKG=""
+for f in "${FILES[@]}"; do
+  if [[ -f "$f" ]]; then
+    PKG+=$'\n\n===== FILE: '"$f"$' =====\n'"$(cat "$f")"
+  elif [[ "$MODE" == "full" ]]; then
+    echo "missing $f (required in full mode)" >&2; exit 1
+  else
+    PKG+=$'\n\n===== FILE: '"$f"$' (absent in package) =====\n'
+  fi
+done
+
+mkdir -p "$RUNS"
+COLD="$(mktemp -d)"; trap 'rm -rf "$COLD"' EXIT
+# Commit and time in the name: a second run on the same day must not
+# overwrite the first.
+OUT="$RUNS/$(date +%F-%H%M)-$MODE-$SUBJECT-$(git rev-parse --short HEAD 2>/dev/null || echo nogit).md"
+{
+  echo "# Cold review run"
+  echo "date: $(date +%F) · mode: $MODE · subject: $SUBJECT"
+  echo "commit: $(git rev-parse --short HEAD 2>/dev/null || echo n/a) · reviewer: model (headless)"
+  echo
+  # An empty directory: the reviewer must not load this repository's own
+  # CLAUDE.md or skills, or the run is warm.
+  printf '%s' "$PROMPT$PKG" | (cd "$COLD" && claude -p)
+} | tee "$OUT"
+
+echo >&2
+echo "saved: $OUT — curate into docs/cold-review-log.md; the verdict is yours." >&2

@@ -1,0 +1,44 @@
+---
+name: revision
+description: Run the calendar revision of the rules - the five-item pass over tags, the non-compliance table, uncheckable rules, dead rules, and weight. Use once a quarter or after a deploy, or when asked to audit the state of the rules.
+---
+
+# Calendar revision
+
+The rule is in the root's "documentation" section: the revision runs at
+least once a quarter, has one named keeper and goes by a list, not by
+rereading. It takes about an hour
+and is not a review of the whole file.
+
+Start with `python3 scripts/lint-rules.py` and note the root's line count.
+
+1. **Tags.** What became `[verified]` since the last revision
+   (`docs/findings.md`)? What has stayed `[taken on faith]` for three
+   revisions in a row — give it a check, or propose deleting it if nobody
+   can name the damage any more.
+2. **Non-compliance table and `docs/debt.md`.** Has any trigger condition
+   fired? Are there known violations that are not recorded there? A row
+   without a price and a trigger condition is invalid and is removed.
+3. **Uncheckable rules against today's tools.** The stack is chosen and
+   linters exist: which rules can now get a check? List them.
+4. **Dead rules.** Whose damage is no longer possible — the stack left, the
+   subsystem is gone? Delete them, with one line in `docs/findings.md`. Do
+   not move dead rules to `docs/`.
+5. **Weight and drift.** The root's size against the threshold; the number
+   of questions in the last cold review against the one before.
+
+Then the calendar the keeper runs: restore-from-backup check, contract run
+against third-party APIs, dependency updates, cold review. A missed date is
+a finding.
+
+## Output
+
+Edits made through the `rule-change` skill, and one entry in
+`docs/findings.md`: the date, who ran it, the result per item. Give numbers
+— lines, counts of tags, share of rules with a check — not impressions.
+
+If three revisions in a row found nothing, plant a known defect in the next
+one to learn whether the pass still sees.
+
+Propose deletions and changes; the keeper decides. Do not run a cold review
+inside this conversation — it carries the project's history.

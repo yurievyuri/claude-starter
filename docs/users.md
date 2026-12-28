@@ -1,0 +1,102 @@
+# 13. Users, sessions, channels · identity, RBAC
+
+*Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
+
+Moved out of the root rules file: the root keeps the rule names and a link
+here. Checks, limits and tags are here; **what `[verified]`, `[inherited]`,
+`[taken on faith]` mean and how they are promoted is in the root file's
+header**. References like "section" and "appendix, item N" point there too,
+as do the checklists and the non-compliance table.
+
+
+The main part is for any project with people in it who have different
+rights. The last subsection applies only if communication goes through a
+messenger bot; otherwise it is deleted together with its heading.
+
+**One identity, many channels.** `[taken on faith]`
+`User` is a domain entity; a messenger account, a web session, an API key
+are ways in. A rigid "user = external identifier" is forbidden: the second
+channel will require moving the system off an identifier that has spread
+across the tables. The binding is a table `identities (user_id, provider,
+provider_user_id)` with uniqueness on `(provider, provider_user_id)`: one
+external account belongs to one user.
+
+**There are many users from day one, and a user has a role.**
+`[taken on faith]` — except the check in the pass, which is `[inherited]`
+("model and data"). Single-user mode is not a simplification but debt
+bought back by rewriting every query. There are at least two roles, `admin`
+and `user`:
+
+- a role is an attribute in the database, not a list of identifiers in a
+  config and not a comparison with a constant in code: a hard-coded admin
+  cannot be revoked once the config has leaked;
+- **the role check is in the pass** ("model and data"), next to ownership:
+  there is nowhere to skip it;
+- the default is the junior role; an admin is **appointed** (a milestone
+  with the actor, "observability"); the first admin comes by migration or a
+  deployment command, not "the first to log in";
+- **admin is a right, not a different interface:** the same use cases, the
+  same pass; a side route "for our own" is a second set of rules that will
+  diverge from the first ("one capability");
+- roles are extended by data, not by code: the use case asks "is right X
+  granted", not "what is your role";
+- an admin's actions over other people's data are a milestone with both
+  identifiers: "who changed this" has an answer, especially when the answer
+  is "we did".
+
+**Multi-tenancy is in the schema, not added later.** `[taken on faith]`
+Every user table carries the owner from day one; filtering goes through the
+pass ("model and data"), not through the query author's memory. Outside,
+"no such thing" and "not yours" are indistinguishable ("security").
+
+**Authorisation on every access, not at session login.** `[inherited]`
+"Already logged in", "already said hello" is not an access state: every
+incoming message goes through the pass as a separate request. A feature
+removed from the interface is not protection: it can be reached directly.
+
+**A dialogue session is state in the database** ("one capability"), keyed
+by user and channel; otherwise a second instance or a restart resets
+everyone mid-way. `[taken on faith]` — except serialisation, paid for live
+(the last item):
+
+- a dialogue step has an expiry: one abandoned a week ago starts over;
+- a press on a button of an old message arrives into a foreign state and is
+  politely rejected, not applied to the current one;
+- **one user's messages are serialised per user** — the per-owner queue: two
+  quick presses do not produce two orders. `[inherited]` — concurrent calls
+  by one owner doubled the state under load, and it was the per-owner queue
+  that closed it (appendix, item 9).
+
+**Flood is suppressed at the entrance, before the queue.** `[taken on faith]`
+The rate limit **per user** sits before enqueuing: a hundred messages a second
+from one user would pass both the pass and authentication, and per-owner
+serialisation would turn them into a long personal traffic jam paid for by
+the shared workers. Whoever exceeds it gets a polite refusal, not a place in
+the queue; the trigger is a milestone ("observability").
+
+**Support is a role in the system, not access to the database.**
+`[taken on faith]` An operator acts as themselves ("security"); "view as
+the user" is an operation with a milestone ("observability"); blocking is an
+operation with an actor and a reason. A human's reply in a dialogue is
+marked as a human's reply.
+
+### If the channel is a messenger bot (Telegram and the like)
+
+`[taken on faith]` — the mechanics are documented by the vendor, not
+verified by us. The section does not apply if there is no such channel.
+
+- **trust the channel, not a field in the message:** the webhook is accepted
+  only with a shared secret (`secret_token` and the
+  `X-Telegram-Bot-Api-Secret-Token` header); a message without the right
+  secret is dropped **before** the body is parsed; mini-app data is verified
+  by signature on the server; the bot token is a secret ("configuration");
+- **messages arrive repeatedly · at-least-once:** the message identifier
+  (`update_id`) is the idempotency key ("transactions"); the webhook replies
+  200 at once, the work goes to the queue (`docs/events.md`), otherwise a
+  long operation turns into a retry storm;
+- **the channel's limits live in the adapter, not across the code:** rate
+  limits, splitting long messages, escaping markup, retry after a refusal
+  with the given wait (`retry_after`) — in one adapter behind a port. The use
+  case says "reply to the user" and does not name an API method.
+
+---
