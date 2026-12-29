@@ -46,7 +46,9 @@ document — the text of most rules is there, not in the root;
 of the review; `docs/capabilities.md` and `docs/structure.md` — otherwise
 it is not visible that the capability already exists and is sprawling;
 `docs/prior-art.md` — otherwise the reviewer will propose what was already
-looked at and rejected. Nothing else.
+looked at and rejected; the ADRs the plan cites. Nothing else. "`docs/`"
+here is every `docs/*.md` except the log and the briefs and plans of other
+capabilities, so `docs/architecture.md` is in it.
 
 The ready text to hand to the reader is `docs/cold-review-handoff.md`: the
 package, the role and the response format in one file, handed over together

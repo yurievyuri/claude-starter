@@ -33,8 +33,9 @@ A file next to the service does not survive a second instance ("one
 capability"), does not get into the backup ("database"), has neither
 history nor author:
 
-- default values are in code: an empty settings table gives a working
-  system;
+- default values are in code: an empty settings table gives a system that
+  starts and answers, with every setting at its default and every new
+  capability off (below);
 - access goes through a typed `Settings` port ("one capability"), not a
   query from a use case;
 - reads are cached in an external cache or with a short TTL ("one
@@ -58,7 +59,7 @@ principle.
 deploy.** `[taken on faith]` A feature grown into the code without a toggle,
 on the day it does harm — a bug, load, abuse, a legal demand — is turned off
 by a rollback or by surgery; in the middle of an outage that is the
-difference between a minute and an hour. Every new capability ("one
+difference between a minute and an hour. Every new product feature ("one
 capability") carries a flag in the application settings from day one —
 through the `Settings` port, that is, acting without a deploy; the switch is
 the minimum, the other controls of the capability live there too, not in the

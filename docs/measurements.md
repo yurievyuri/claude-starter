@@ -41,8 +41,9 @@ process, a cache, a proxy, a warm build. Otherwise you get a correct
 measurement of the wrong thing.
 
 **A negative result is recorded on a par with a positive one.**
-`[inherited]` Where exactly: in `docs/findings.md` if the experiment
-verified something live, otherwise in an ADR. The procedure for handling
+`[inherited]` Where exactly: in `docs/findings.md`, section "experiments",
+if the experiment was run on the live system or the real environment; a
+comparison on paper goes in an ADR. The procedure for handling
 what is refuted is one for the whole project and is described in the root
 file ("documentation"): the refuted is marked together with a note on what
 was wrong with the experiment, not deleted. There is deliberately no second

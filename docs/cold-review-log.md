@@ -215,3 +215,53 @@ procedure, a review of a change. Three rounds: 20, 11 and 8 findings, each
 answered by an edit; most were about the new review rule and the per-user
 queue. The edits that answered the third round have not been read by
 anyone. The next cold review starts from all of them.
+
+## 2026-12-29 · document · review #4
+
+`mode: full` · `reviewer: model` · commit `11aa9af`, after the decisions
+above and the move of "tests" to `docs/tests.md` · raw output:
+`docs/cold-review-runs/2026-12-29-0452-full-document-11aa9af.md`.
+
+**Warmth caveat.** As in review #3: the reader ran in an empty directory
+and had the hosted project's instructions. A flag that drops them was
+looked for and not found; the first fully cold run is still ahead.
+
+**Questions to the author: 26.** Findings: 48 — kind 6 (contradiction) 22,
+kind 7 (unanswerable) 7, kind 2 (action) 6, kind 5 (reference) 5, kind 4
+(term) 4, kind 3 (check) 3, kind 1 (name) 1. The number went 21, 22, 26.
+By the root's own rule that is drift, and it is recorded as such: the text
+between #3 and #4 gained two rules and some forty decided passages, all
+written by one hand in one day.
+
+Fixed, 43: the 22 contradictions — among them the order of the command
+pipeline, where the repository interface lives, what "from day one" means
+against the checklist stages, alerts that must not depend on the queue,
+what a processor may receive under the sensitive-data rule, the mutation
+run in the CI list, who the presenter and the adapter are; three
+references; four terms, with a short glossary in the root; six rules that
+did not say what to do; seven questions the text did not answer — whose
+rights a job presents to the pass, how a use case enqueues a job, when a
+change becomes a capability, how a change reaches production, who owns an
+open number, which wording wins between the digest and the rules.
+
+Rejected, 2: scripts and skills are not in the package — the package is
+the rules, as in review #3; the log and the raw runs are kept from the
+reader on purpose, and the runs are not shipped.
+
+Recorded as known and not met, 3: more rule names state a principle than
+the 13 listed (item 32); rules with no check at all — in the root: English
+everywhere, "A port per capability", "Safe behaviour is the default", "Data
+crosses a boundary as a DTO", "Two names for one thing", the four rules of
+"transactions"; in `docs/`: "No network calls inside a transaction", "One
+build, many environments", "Infrastructure is brought up by code", "One
+identity, many channels", "Flood is suppressed at the entrance", "Support
+is a role", "Fix the class, not the case" (items 33 and 34). The
+"requirement 1" and "requirement 2" rows of the non-compliance table point
+here.
+
+The fixes were read once by a separate model run that got the diff and
+the rules: 10 findings, each answered by an edit — the lock now comes
+before the pass, the presenter owns the words and the adapter the form,
+the keeper of an adopted project is not the starter's author, an anonymous
+caller is an actor. Those ten answers have not been read by anyone.
+

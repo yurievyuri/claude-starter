@@ -4,6 +4,33 @@ The version is in `README.md`. A change to what a rule requires raises the
 second number; fixes that leave the requirements as they were raise the
 third.
 
+## 0.3.0 · 29 December 2026
+
+Review #4 by a model reader: 48 findings, 26 questions (21 and 22 before).
+43 fixed, 2 rejected, 3 recorded as known and not met.
+
+- The "tests" section moved to `docs/tests.md`; the root keeps the rule
+  names and is 1099 lines of 1200.
+- The command pipeline has an order: logging and timing, the per-user
+  lock, the pass and validation, the external step, the transaction.
+- The pass: a job presents the rights of the user it acts for or of a
+  named system actor; a caller who has not logged in is `anonymous`.
+- Alerts do not go through the queue; a metric threshold and a non-empty
+  dead-letter raise an `error` record.
+- The sensitive-data rule has a limit: a processor the product needs
+  receives what its job requires, named in an ADR.
+- "From day one" means from the first code of that kind; a checklist stage
+  is the latest moment.
+- A change is a new capability when it gets its own line in the registry.
+- The full mutation run is in the CI list; the list grows by stage.
+- The root has a short glossary (consumer, Composition Root, milestone,
+  checked by a fake) and says who owns a number the rules leave open.
+- Repository interfaces live in `Domain/`; the presenter owns the words,
+  the channel adapter the form; a use case enqueues a job through the
+  `UnitOfWork`.
+- `cold-review.sh` adds the ADRs a plan cites to a task package.
+- Where the digest or the practices differ from the rules, the rules win.
+
 ## 0.2.0 · 29 December 2026
 
 The 15 review findings that were left for the author are decided: 14 by an

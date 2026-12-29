@@ -15,7 +15,8 @@ Start with `python3 scripts/lint-rules.py` and note the root's line count.
 1. **Tags.** What became `[verified]` since the last revision
    (`docs/findings.md`)? What has stayed `[taken on faith]` for three
    revisions in a row — give it a check, or propose deleting it if nobody
-   can name the damage any more.
+   can name the damage any more. Name in the entry the rules you examined
+   here: the next revision counts from the entries.
 2. **Non-compliance table and `docs/debt.md`.** Has any trigger condition
    fired? Are there known violations that are not recorded there — direct
    pushes to the main branch that carried product code among them? Remove

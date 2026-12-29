@@ -10,9 +10,10 @@ as do the checklists and the non-compliance table.
 
 
 **The database is an infrastructure detail, not the centre of the system.**
-`[taken on faith]` The domain knows the `Repository` port, not the ORM, the
-connection or SQL. Driver types leaking into a use case mean the use case
-cannot be tested without a database.
+`[taken on faith]` The domain knows the `Repository` port — the interface lives
+in `Domain/`, its implementation in `Infrastructure/` — not the ORM, the
+connection or SQL. Driver types leaking into a use case mean the use case cannot
+be tested without a database.
 
 **An ORM is adopted but not allowed past infrastructure.** `[taken on faith]`
 A ready-made ORM (`docs/stacks.md`) gives a standard way to describe the

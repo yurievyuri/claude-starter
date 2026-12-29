@@ -35,7 +35,10 @@ also happens: a refuted rule is rewritten, not silently deleted.
 `docs/findings.md` is the project's dated log, in five sections: the keeper and
 the calendar at the top; incidents (three lines each); deletions (one line);
 revisions (the date, who ran it, the outcome per item); experiments (the format
-is in `docs/measurements.md`).
+is in `docs/measurements.md`). The starter ships without it: it appears with
+the project's first entry, and until a project names its keeper there, the
+keeper is whoever brought the rules into the project; for the starter
+itself, its author.
 
 **A rule whose damage is no longer possible is deleted.** A refuted rule is
 rewritten — that is about content; this is about the subject: the stack is
@@ -60,7 +63,7 @@ itself.
 Only the service sections carry no tags: the whole intro block before section
 0, the checklists, the appendix and the non-compliance table — they hold no
 rules **about code**, only requirements for the document itself. Nor do the
-**pointer sections** (5–7, 9, 11–15, 18) and the "events and jobs" block in the
+**pointer sections** (5–7, 9–15, 18) and the "events and jobs" block in the
 "one capability" section: they hold rule names, and the rules with their tags
 are in `docs/`; references like "database" or "workflow" resolve there.
 
@@ -70,7 +73,8 @@ The rules name checks; the tools that perform them are in one table,
 `docs/stacks.md` — PHP, TypeScript, Python, Rust. **On first reading keep
 your column and delete the others**; another stack adds a column. In the
 starter repository `scripts/adopt.sh` copies this file into a project as
-`CLAUDE.md`, with `docs/`, the scripts and the skills.
+`CLAUDE.md`, with `docs/`, the scripts and the skills; the same text
+serves both, and until the table is collapsed it speaks of four stacks.
 Where the text says "build" or "compilation", it means **any check that
 fails the work before merge**: the compiler if there is one; otherwise a
 linter or a test in CI.
@@ -87,6 +91,17 @@ inserted without renumbering anything. Numbers in headings are for navigation
 only. The section "Where we are not compliant right now" at the end is
 mandatory reading and mandatory to fill in: a document that describes only
 achievements lies.
+
+**Four words mean one thing each.** A *consumer* is whoever calls the
+system from outside: a person through a channel or a program through the
+API. The *Composition Root* is the one place where the object graph is
+assembled. A *milestone* is an event that must be logged ("observability").
+A check is *checked by a fake* when a known-bad input is planted and the
+check must fail on it ("tests").
+
+**A number the rules leave open is the project's.** It is written where
+the rule says; where the rule names no place, in the ADR of the capability
+that first needs it.
 
 **Contents.** 0 language · 1 architecture · 2 one capability, one place ·
 3 model and data · 4 transactions · 5 database · 6 observability · 7 output ·
@@ -175,7 +190,8 @@ cover the shape of the foreign node, but not its will: their contract changes
 without us, our quota is shared with them, and access can be shut.
 
 - **their version is pinned, their changes are tracked:** deprecation notices
-  are read by someone specific, not "we'll find out when it falls over";
+  are read by the keeper ("documentation"), not "we'll find out when it
+  falls over";
 - **the contract is checked at the source, not at the stub:** the same port
   contract suite ("tests") gets a third run, after the stub and our adapter —
   against their sandbox or
@@ -196,8 +212,8 @@ will call on it. A "read-only" port is a meaningful thing.
 **Safe behaviour is the default, not a manual assembly.** `[inherited]`
 If a protection can be left unwired, one day it will be. The Composition Root
 — the one place where the object graph is assembled — exposes operations,
-not use cases: an operation is a use case already wrapped in its
-protections, and the bare one is not reachable from outside. The unsafe
+not use cases: in this rule an operation is a use case already wrapped in
+its protections, and the bare one is not reachable from outside. The unsafe
 path is inexpressible.
 *Reread at every new USE CASE, not at every new implementation of a mechanism*
 (appendix, item 1).
@@ -205,7 +221,8 @@ path is inexpressible.
 **The second of a kind is a test of the frame, not a feature.** `[inherited]`
 A generalisation from one example is not a generalisation. If adding the
 second domain required editing the core, the generalisation failed, and that
-is a **result**, not a failure.
+is a **result**, not a failure: the core is reworked now, while there are
+two, and the decision goes in an ADR.
 
 ---
 
@@ -218,8 +235,9 @@ as it does today.
 Logging, notification, output, mail, input parsing, permission checks, time,
 external API, cache, queue — each has one entry point per system. The word also
 names a product feature (orders, billing): the one-place rule holds for both,
-while a brief, a plan and a switch ("workflow", "configuration") are for
-product features only. A second piece of code doing the same thing is not
+while a switch ("configuration") is for product features only, and a brief
+and a plan ("workflow") are for product features and for what cannot be
+bolted on later. A second piece of code doing the same thing is not
 duplicated lines but a **duplicated decision**: they get fixed one at a time,
 and one day the wrong one gets fixed. Signs of sprawl (any one is enough): the
 same thing is done two ways; an edit makes you ask "where else is it done like
@@ -261,8 +279,8 @@ folder names to your language's convention:
 src/
   Shared/            common core: types, ports, errors
   Orders/            module = feature; always the same four inside:
-    Domain/            entities, rules; platform language only
-    Application/       use cases, ports; knows no HTTP and no SQL
+    Domain/            entities, rules, repository interfaces; no framework
+    Application/       use cases, ports to the outside; no HTTP, no SQL
     Infrastructure/    adapters: repositories, clients, queue
     Presentation/      controllers, presenters, response schemas
 bootstrap/           the Composition Root: assembly and wiring, nothing else
@@ -270,7 +288,7 @@ config/              bootstrap settings, no secrets ("configuration")
 migrations/          one at a time, forward only ("database")
 resources/lang/      language files ("language")
 tests/               mirrors src/ one to one, plus two folders:
-  Contract/            port suites shared by all implementations ("tests")
+  Contract/            contract suites: ports, the pass, values ("tests")
   Acceptance/          the outer test of each capability ("tests")
 docs/                decisions, structure, measurements ("documentation")
 ```
@@ -327,15 +345,15 @@ implementation gets registered, the entry point finds it on its own. An
 addition that requires editing a `switch` in the centre means the centre has
 become the bottleneck.
 
-**State is not in the process.** `[taken on faith]`
-Sessions, cache — including the settings cache ("configuration") — rate
-counters, idempotency keys, the queue — in external storage; otherwise a
-second instance of the service breaks behaviour, and that is discovered under
-production load. **Two checks:** a linter forbids mutable module-level state
-— it catches what never got a port at all; the port contract suite runs on
-two connections — what was written through one is visible through the other
-("tests"). The second without the first would only test those who already did
-it right. A schedule is the same kind of state: a cron run is one per all
+**State is not in the process.** `[taken on faith]` Sessions, cache — the
+settings cache too, unless it is local with a short TTL ("configuration") — rate
+counters, idempotency keys, the queue — in external storage; otherwise a second
+instance of the service breaks behaviour, and that is discovered under
+production load. **Two checks:** a linter forbids mutable module-level state —
+it catches what never got a port at all; the port contract suite runs on two
+connections — what was written through one is visible through the other
+("tests"). The second without the first would only test those who already did it
+right. A schedule is the same kind of state: a cron run is one per all
 instances, fixed by the queue port contract suite (`docs/events.md`).
 
 **Heavy work goes to a background job, reaction to a fact goes through an
@@ -452,6 +470,12 @@ in order to touch the resource, is obtained ONLY through it. Not "the rule
 moved to a function", but a rule that **cannot be skipped anywhere**. The
 most expensive inherited lesson: checks copied into three use cases mean
 that "fix it" is fixing one copy of three (appendix, item 3).
+A job, a scheduled run or a subscriber has no logged-in user: it presents
+the rights of the user it acts for, whose identifier travels in the
+payload, or of a named system actor with its own narrow role. A caller
+who has not logged in — login, registration, a public read — is the actor
+`anonymous`, with the rights given to it by name, none by default. There is
+no call without an actor.
 *As a noun for access, "the pass" means only this; a "deletion pass" or a
 "revision pass" is an ordinary pass over the text.*
 
@@ -479,8 +503,9 @@ the author knows the set of fields. Every boundary has its own type:
 - fields are of concrete types (`Money`, `Email`, `UserId`), not `string`
   everywhere: values travel from there on, and most checks disappear together
   with the possibility of a mistake;
-- **DTO ↔ entity mapping is in one place** ("one capability"), not in a
-  controller and not in a template.
+- **DTO ↔ entity mapping is in one place** ("one capability"): a mapper
+  next to the DTO it builds — input in `Application/`, output in
+  `Presentation/` — not in a controller and not in a template.
 
 **Validation is one library and one layer, not checks across the code.**
 `[taken on faith]` Take a ready, good-quality package
@@ -501,8 +526,7 @@ the author knows the set of fields. Every boundary has its own type:
 **Two names for one thing become two things in the code · Ubiquitous
 Language.** `[inherited]` A term in code, in a
 document and in conversation is one. Diverging names are the first sign the
-model is wrong. In these rules a *consumer* is whoever calls the system
-from outside: a person through a channel or a program through the API.
+model is wrong.
 
 ---
 
@@ -664,106 +688,19 @@ what exists:
 
 ## 10. Tests · TDD, choice of kind by risk, mutation testing
 
-**Red before green, and the red must be seen.** `[inherited]`
-A test is written before the code and must fail before the code appears: a
-test that never failed may have replicated the mistake of existing behaviour.
-This rule is the first to be broken, and silently — so the rhythm is
-checked, not felt: for each closed part the plan file keeps the new tests'
-failures from before the code ("workflow"), a defect fix quotes its own in
-the merge request, and the reviewer reads them as the first question. A
-separate red commit is allowed on the capability's branch, not required;
-the main branch stays green.
+The rules are in `docs/tests.md`. Here are the names, so it is visible what
+exists:
 
-**The kind of test is chosen by risk, not by ritual.** `[taken on faith]`
-A test written for ritual gives a green tick without removing a single risk
-— and costs as much as a real one: run time and an edit at every change. The
-document's gates (red before green, closing a part, mutations) answer "when"
-and "how strictly" but not "which kind": the kind is chosen for the part's
-risk, proposed in the brief ("workflow") and written into the plan with the
-answer "which risk it removes" — the plan review catches both a superfluous
-ritual and a missing kind when its condition has fired ("workflow"). The
-project's palette and when a kind becomes mandatory:
-
-| kind | what it removes | mandatory from |
-|---|---|---|
-| unit | the logic of a part | the first part (the "red unit" cycle) |
-| integration | seams with the real DBMS and nodes | the first capability ("database") |
-| e2e / acceptance | the capability as a whole | the first capability (levels below) |
-| mutation | the quality of the tests themselves | the first green (below) |
-| contract | the stub and the adapter do not diverge | the first port with a stub (below) |
-| regression | what was fixed does not come back | the first defect ("workflow") |
-| smoke | the deploy is alive: health + the key use case | the first deploy |
-| property-based | an invariant over a class of inputs, not an example | the first parser, serialisation or VO with a reversible invariant |
-| security | "not yours" is indistinguishable from "no such thing"; the pass cannot be bypassed | the first capability with a resource ("security") |
-| performance | the declared limits hold; N+1 | the first declared limit ("external contract"); N+1 from the first list query ("database") |
-| chaos / resilience | an instance crash and a node outage are survived | the second instance in production or the first load-bearing external node |
-
-A test is code too: one that removes no risk — mutations do not notice it, it
-fixes no contract — is deleted like any code without a caller ("DRY, YAGNI
-and ready-made solutions").
-
-**Levels are written outside-in; mutations are run, not written.**
-`[taken on faith]` First the outer test on the whole capability — it turns
-red first and stays red all through the work **on its own branch** (the
-shared build is protected by green CI at merge, "workflow"); inside it, the
-cycle "red unit → code → green". Mutations are not written but **run** — on
-the finished tests and code; their place is the closing of a part (on the
-changed files) and the merge (a full run in CI). Expensive gates go on a
-completed part, not on every step: a run after every edit turns minutes into
-hours (appendix, item 16).
-
-**A part is closed before moving to the next.** `[taken on faith]`
-A part is one item of the plan's order, with its own closing criterion
-("workflow"). Closed: that criterion holds, the units are green, the part
-has been run live (the rule below), mutations have run, survivors are killed
-or recorded with a reason; the capability's outer test turns green with the
-last part. Two half-checked parts cost more than two closed one
-after another: at the first failure nobody knows whose half it is. Signs of
-violation: "I'll finish the tests later"; red next to another part's new
-code; an edit on top of mutations that were never run.
-
-**Green gates do not replace a live run.** `[inherited]`
-All the production defects of a two-day ticket were found by hand — a
-screenshot, a real action, state through a debug API — after five rounds of
-review and one hundred percent mutation: mutation checks the quality of the
-tests, not the correctness of the product, and is not an oracle of
-correctness. So closing a part includes running the capability live, through
-its own channel. Per-function tests are silent about a missed condition
-between surfaces — for a capability with several surfaces the plan carries a
-table "surface × application state": what can be shown where; that is
-exactly the class it catches (appendix, item 17).
-
-**Tests are checked by mutation, not by coverage.** `[inherited]`
-A surviving mutant is an unpinned **decision**, not an uncovered line.
-Principles independent of the tool:
-
-- **a vanished mutant is more dangerous than a survivor:** a survivor is
-  visible in the report, a vanished one silently shrinks the check while the
-  final score looks excellent (appendix, item 7);
-- "did not apply" is read on a par with the score;
-- a process crash counts as failed tests, not as "did not build";
-- **the check is checked by a fake:** a known-bad input must fail the run —
-  this applies to the configuration of a ready-made mutation tool as well
-  (`docs/stacks.md`).
-
-**Stubs for logic, the live system for assumptions.** `[inherited]`
-A stub knows our expectations; the system does not. A divergence between the
-stub and the adapter hides a defect — the contract suite is shared by both
-implementations of the port. The same thing holds LSP: semantics not written
-into the port will turn out different in the second implementation, and they
-will diverge silently.
-
-**A concurrency test is checked by breaking it.** `[inherited]` Remove the
-protection — the test must fail, and fail rather than hang: check completion
-order, do not race against time.
-
-**"No tests here" applies to an experiment, not to a rule.** `[inherited]`
-A rule that moved into uncoverable code (a spike, a script, a migration)
-leaves the check silently.
-
-**A test is no place for randomness.** `[taken on faith]` Time, randomness,
-identifiers — through a port ("architecture"), pinned in tests. A flaky test
-is fixed or deleted.
+- Red before green, and the red must be seen
+- The kind of test is chosen by risk, not by ritual
+- Levels are written outside-in; mutations are run, not written
+- A part is closed before moving to the next
+- Green gates do not replace a live run
+- Tests are checked by mutation, not by coverage
+- Stubs for logic, the live system for assumptions
+- A concurrency test is checked by breaking it
+- "No tests here" applies to an experiment, not to a rule
+- A test is no place for randomness
 
 ---
 
@@ -899,6 +836,7 @@ project's own and appear when their "grows with" event first happens.
 | `docs/users.md` | the rules of the "users" section | a rule edit |
 | `docs/api-contract.md` | the rules of the "external contract" section | a rule edit |
 | `docs/workflow.md` | the rules of the "workflow" section | a rule edit |
+| `docs/tests.md` | the rules of the "tests" section | a rule edit |
 | `docs/ready-made.md` | the rules of the "DRY, YAGNI and ready-made solutions" section | a rule edit |
 | `docs/stacks.md` | which tool performs each named check, per stack | a new stack or tool |
 | `docs/events.md` | events and jobs ("one capability"): dispatcher, queue, port contract | a rule edit |
@@ -954,7 +892,9 @@ name; a missed date is a finding, not forgetfulness.
 The pass goes by a list, not by "rereading":
 
 1. **tags:** what became `[verified]` since last time; what has stayed
-   `[taken on faith]` for the third quarter in a row — give it a check, or
+   `[taken on faith]` for the third revision in a row (each entry names the
+   rules it examined here; the count is read from the entries) — give it a
+   check, or
    delete it if nobody can name the damage any more;
 2. **the non-compliance table and `docs/debt.md`:** have the conditions
    fired; are there known violations not recorded there — direct pushes
@@ -1030,10 +970,10 @@ born wrong, everything else waits:
 - [ ] clone + one command = working environment ("one capability")
 - [ ] configuration from the environment, validation at startup, a sample file ("configuration")
 - [ ] linters + types in CI; red blocks the merge ("workflow")
-- [ ] the first test written red and seen red ("tests")
+- [ ] the first test written red and seen red: the service starts and answers ("tests")
 
-**Before the first capability** — when there is something to do, not just
-something to do it with:
+**Before the first capability** — the first product feature, when there is
+something to do, not just something to do it with:
 
 - [ ] brief and plan written down; the plan reviewed from three angles ("workflow")
 - [ ] `docs/structure.md` and `docs/capabilities.md` exist and are checked
@@ -1049,10 +989,12 @@ something to do it with:
 
 **Before the first user** — before the data becomes someone else's. If the
 first user arrives together with the first deploy, the stages merge and this
-one is done first:
+one is done first. A stage is the latest moment: "from day one" in a rule
+means from the first code of that kind — the first table, the first screen,
+the first route — and a rule's own earlier trigger wins:
 
 - [ ] `users` + `identities` (uniqueness by provider pair); owner in every
-      table ("users")
+      table that holds users' data ("users")
 - [ ] `admin`/`user` role in the schema; default `user`; checked in the pass ("users")
 - [ ] the pass is the only way to a resource ("model and data")
 - [ ] base locale `en`; linter on strings in the interface ("language")
@@ -1145,9 +1087,9 @@ entry moves to `docs/findings.md` and the rule's tag changes.
 |---|---|---|---|
 | "language" | this edition was produced by translation on 2026-12-28 and has not been cold-reviewed: wording that was argued over was carried across by one translator | a rule whose wording reads differently from the one the team argued about gets applied differently | the first cold review of this edition (`docs/cold-review.md`) → findings are fixed here; no second-language edition is kept |
 | "origin tags" | the appendix is "the source of every `[inherited]`", but only 16 of the 54 rule paragraphs with that tag carry a link to their item (`scripts/lint-rules.py --stats`) | in an argument about the others there is nothing to reread but memory | first argument about a rule without a link → a link to an appendix item or a downgrade to `[taken on faith]` |
-| requirement 1 (header) | 13 rule names state a principle or a label, not damage: "Tell, Don't Ask", "Composition over inheritance", "Polymorphism over branching on type", "Immutability by default", "Decisions go in ADRs", "The README answers three questions", "Least privilege", "Parameterised queries only", "Limits are declared", "One build, many environments", "The default is safe", "Lease with renewal and a job timeout", "One identity, many channels" | the name does not say what breaks; the reader has to open the rule to learn why it exists | the next edit of such a rule for any reason → it is renamed by its damage, the pointer name with it |
-| requirement 2 (header) | 158 tagged rule paragraphs, 52 explicit "checked by" markers (`scripts/lint-rules.py --stats`, 2026-12-29); part of the rest name a check inside the text (CI, linters, tests), the others rest on review and memory — while "a rule that rests on memory does not hold". The checks named are obligations on a project's code: the starter ships only the document linter | review catches it while the team is small and remembers; as the file grows it catches less and less | first violation of a rule without a check that reaches production → the rule gets a check or leaves the root. **Before every rule addition — the question: what do we delete in exchange** |
-| gates against shipping | the process optimises for correctness while a project dies of not shipping | zero today: there have been no releases yet | **six weeks without an external release**, counted from the last one or, while there has been none, from the first commit of code → the process is cut, not the product: gates are trimmed to those with an automatic check, the rest goes to `docs/` until the rhythm is restored; a record of the cut goes here too |
+| requirement 1 (header) | at least 13 rule names state a principle or a label, not damage (a reader found more: review #4 in `docs/cold-review-log.md`): "Tell, Don't Ask", "Composition over inheritance", "Polymorphism over branching on type", "Immutability by default", "Decisions go in ADRs", "The README answers three questions", "Least privilege", "Parameterised queries only", "Limits are declared", "One build, many environments", "The default is safe", "Lease with renewal and a job timeout", "One identity, many channels" | the name does not say what breaks; the reader has to open the rule to learn why it exists | the next edit of such a rule for any reason → it is renamed by its damage, the pointer name with it |
+| requirement 2 (header) | 158 tagged rule paragraphs, 52 explicit "checked by" markers (`scripts/lint-rules.py --stats`, 2026-12-29); review #4 in `docs/cold-review-log.md` names 16 rules with no check at all; part of the rest name a check inside the text (CI, linters, tests), the others rest on review and memory — while "a rule that rests on memory does not hold". The checks named are obligations on a project's code: the starter ships only the document linter | review catches it while the team is small and remembers; as the file grows it catches less and less | first violation of a rule without a check that reaches production → the rule gets a check or leaves the root. **Before every rule addition — the question: what do we delete in exchange** |
+| gates against shipping | the process optimises for correctness while a project dies of not shipping | zero today: there have been no releases yet | **six weeks without an external release**, counted from the last one or, while there has been none, from the first commit of code → the process is cut, not the product: the keeper proposes, the owner of the product decides; what is cut is the process around the code — the rounds of the brief, the three angles of the plan review, mutation at the closing of a part — down to what CI enforces by itself; the rules about the product (security, data, transactions) are not touched; a record of the cut goes here too |
 
 A rule moves here when it is **knowingly** not met and that is accepted for
 now — not when someone intends to fix it. A row without a price and a trigger

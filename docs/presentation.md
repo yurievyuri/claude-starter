@@ -18,7 +18,8 @@ each with its own single entry point ("one capability").
 
 **Nothing prints on its own.**
 A use case returns a **result**, not a string and certainly not a finished
-screen. Printing is done by one presenter called at the boundary. Direct
+screen. Printing is done by a presenter called at the boundary, never by
+the use case. Direct
 printing from a use case is forbidden by a linter ("observability" — the
 same ban): a use case that printed on its own can neither be tested without
 capturing output, nor reused in another channel, nor translated ("language").
@@ -29,7 +30,10 @@ JSON response, a table in a terminal, an email. Adding a channel is a new
 adapter, not an `if` in the use case ("one capability", OCP). The adapter
 knows everything about its channel that nobody else should know: length
 limit and markup, terminal width, dark theme, `Accept` and `User-Agent`,
-emoji and unicode support.
+emoji and unicode support. The split: the presenter belongs to the module
+and owns the words — it assembles and localises the string; the adapter
+belongs to the channel and owns the form — length, markup, width — which
+the presenter asks it for.
 
 **The format is chosen for the device, not for the code's author.**
 

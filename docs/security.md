@@ -54,7 +54,10 @@ perimeter". Outward goes only synthetic or anonymised data; anonymisation is
 a capability with one entry point ("one capability"), not a manual
 replacement before sending. A private repository does not count as
 protection: it changes with one switch, and mirrors, forks and build systems
-already have a copy.
+already have a copy. **Limit:** this is about data leaving the product's own
+flow — into a repository, a tracker, a tool, a model. A processor the
+product needs in order to work — mail, payments, an observability store —
+receives what its job requires, and an ADR names what is sent.
 
 **A check that fires on false positives is switched off on day one**
 `[taken on faith]` and becomes worse than none: sample values go into
@@ -64,12 +67,12 @@ exceptions; a bypass carries a reason that lands in the output, not a silent
 
 ## Web application
 
-The rules above grew out of a messenger gateway; there is no browser in
-them. Below is what a web application would otherwise get wrong in its first
+The rules above come from projects without a browser client; there is no browser
+in them. Below is what a web application would otherwise get wrong in its first
 week. The codes in brackets are OWASP Top 10 (2021) categories, so an auditor
-can find the rule, not so we can report: **OWASP is a source of checks, not
-of rules**, and a table "A01…A10 → ✓" in the document would be a ritual that
-goes green with no protection.
+can find the rule, not so we can report: **OWASP is a source of checks, not of
+rules**, and a table "A01…A10 → ✓" in the document would be a ritual that goes
+green with no protection.
 
 **Output is escaped by context, not from memory.** `[taken on faith]` (A03)
 A user's string inserted into a page as is becomes someone else's script for

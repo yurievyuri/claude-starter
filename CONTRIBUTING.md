@@ -22,7 +22,7 @@ repository is right.
 Composition: the root (header, sections 0–18, checklists, appendix,
 non-compliance table) and `docs/` — the sections moved out (`database`,
 `observability`, `presentation`, `configuration`, `security`, `users`,
-`api-contract`, `workflow`, `ready-made`, `events`), `stacks`,
+`api-contract`, `workflow`, `ready-made`, `tests`, `events`), `stacks`,
 `measurements`, `practices`, `debt`, `cold-review*`. In the root, a
 moved-out section keeps its rule names and a link.
 

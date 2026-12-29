@@ -14,7 +14,7 @@ projects built on it go better.
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-**Current version:** 0.2.0, 29 December 2026. See [what changed](CHANGELOG.md)
+**Current version:** 0.3.0, 29 December 2026. See [what changed](CHANGELOG.md)
 and [how to change a rule](CONTRIBUTING.md).
 
 ## What changes in a rule
@@ -70,7 +70,7 @@ a "Before the first line" checklist.
 | Part | What it is |
 |---|---|
 | [`CLAUDE.starter.md`](CLAUDE.starter.md) | The rules: 19 sections from language to measurements, checklists for four stages, an appendix of 18 incidents the inherited rules come from, and a table of the rules that are knowingly not met |
-| [`docs/`](docs/) | The longer sections, moved out of the root: database, observability, output, configuration, security, users, the external contract, workflow, ready-made solutions, events and jobs |
+| [`docs/`](docs/) | The longer sections, moved out of the root: database, observability, output, configuration, security, users, the external contract, workflow, ready-made solutions, tests, events and jobs |
 | [`docs/stacks.md`](docs/stacks.md) | Which tool performs each named check in PHP, TypeScript, Python and Rust. An empty cell says that no stock tool was found |
 | [`.claude/skills/`](.claude/skills/) | Six skills, listed below |
 | [`scripts/lint-rules.py`](scripts/lint-rules.py) | The linter for the rules themselves |
@@ -149,15 +149,16 @@ review. And the
 checks for your code are named, not shipped: you wire in the tools from your
 column of [the table](docs/stacks.md) once you have a stack.
 
-Three reviews are on record. The first was a simulation by an assistant that
-had helped write the rules. The two latest were run by an AI model in a
-separate process and produced 48 and 41 findings. None is open now: the
-last 15 were decided on 29 December, 14 by an edit and one by a row in the
-table of rules that are knowingly not met. A separate model run then read
-those decisions three times and found 20, 11 and 8 defects, all answered
-by edits; the last answers have not been read by anyone.
-[The review log](docs/cold-review-log.md) lists the decisions. None of the three
-reviews was fully cold, and the log says why.
+Four reviews are on record. The first was a simulation by an assistant that
+had helped write the rules. The other three were run by an AI model in a
+separate process and produced 48, 41 and 48 findings. The reader would have
+had to ask the author 21, 22 and 26 times: the number is rising, and the
+rules call that drift. No finding is open: each was answered by an edit,
+rejected with a reason, or recorded in the table of rules that are
+knowingly not met. The answers to the last review were read once more by a
+separate run, and its ten findings were answered too; nobody has read those
+ten answers. [The review log](docs/cold-review-log.md) has all of it. None
+of the reviews was fully cold, and the log says why.
 
 ## Who it won't suit
 
@@ -193,6 +194,7 @@ docs/
   api-contract.md
   workflow.md
   ready-made.md
+  tests.md
   events.md                  events and jobs, the port contract suite
   stacks.md                  which tool performs each check, per stack
   measurements.md            how to run an experiment on the environment

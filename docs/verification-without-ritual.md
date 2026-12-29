@@ -6,6 +6,8 @@ Distilled from incidents on two projects. In *your* project these are
 testimony, not proof — trust them, verify them, and rewrite any rule your own
 incidents disprove. Each rule is named after the damage it prevents; a rule
 whose damage you cannot name is a rite, and rites get skipped on the worst day.
+This page is a digest: where it and the rules (`docs/tests.md`,
+`docs/workflow.md`) differ, the rules win.
 
 **1. The kind of test is chosen by risk, not by rite.**
 A test written for ritual is a green checkmark that removed no risk — and it

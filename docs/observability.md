@@ -59,8 +59,12 @@ reverse is a rule too: a log that everything gets written to cannot be read.
 `Notifier` port with a "to the log" implementation for the development period —
 otherwise the code grows `TODO: notify`. `Notifier` is the last mile shared by
 the two kinds below: an alert to an engineer and a message to a user both reach
-a person through it; what differs is what triggers them. Sending happens
-outside the transaction, through the queue ("one capability"). Alert only on
+a person through it; what differs is what triggers them. A message to a
+user is sent outside the transaction, through the queue ("one capability"):
+the first real one is the first work a response must not wait for, so the
+queue port appears with it (`docs/events.md`), and until then `Notifier`
+writes to the log. An alert does not take the queue: `Alerting` hands it to
+`Notifier` directly (below). Alert only on
 what a human is obliged to react to: a noisy alert gets switched off in the
 first week and becomes worse than none — the same rule as for a check that
 fires on false positives ("security").
@@ -70,7 +74,11 @@ fires on false positives ("security").
 known"; a second mechanism with the same meaning is a sprawled capability
 ("one capability"). Alerting is the `Alerting` handler in the chain (the
 diagram above), not a notifier call next to the log write. Mandatory:
-suppression of repeats by key, rate limiting, sending outside the request. An
+suppression of repeats by key, rate limiting, sending outside the request
+and not through the queue: an alert about the database or the queue must
+not depend on them. A metric threshold and a non-empty dead-letter reach a
+person by the same path: the check that notices them writes an `error`
+record. An
 alerter that fails the operation or recursively writes about its own failure
 is more dangerous than none.
 
@@ -95,8 +103,9 @@ in the way".
   milestones and failures — weeks to months, what is needed for
   investigations — on demand, and that is no longer a log but an archive
   behind a port ("configuration");
-- **the period is also a data requirement:** the log accumulates personal
-  data merely by running and goes into backups; eternal storage makes the
+- **the period is also a data requirement:** the log accumulates
+  identifiers, traces of people's actions and whatever masking missed
+  merely by running and goes into backups; eternal storage makes the
   leak eternal too ("security");
 - **the place the log lives is not the service's directory** ("one
   capability"): a log collector or standard output, rotated by the

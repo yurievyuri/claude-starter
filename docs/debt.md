@@ -9,6 +9,10 @@ revision ("documentation").
 
 Here is what was deferred deliberately. A rule that is deliberately
 **violated** lives not here but in the root file's non-compliance table.
+A missing check is debt while its tool cannot exist yet. Once the stack is
+chosen, an empty cell in `docs/stacks.md` is a review question, not a
+violation; a check that a checklist stage names and that is still missing
+after that stage is a violation and moves there.
 
 | debt | price today | price later | trigger condition |
 |---|---|---|---|

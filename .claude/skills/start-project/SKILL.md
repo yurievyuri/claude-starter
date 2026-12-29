@@ -20,9 +20,9 @@ root differ, the root wins.
 2. **Collapse the stack table.** In `docs/stacks.md`, keep the column for
    this stack and delete the others; if the stack has no column, add one
    (root, "How to read this for your stack"), and bring the root's list
-   of stacks and the notes under the table in line. If the root is still named
-   `CLAUDE.starter.md`, rename it to `CLAUDE.md` (`scripts/adopt.sh` in the
-   starter does this).
+   of stacks and the notes under the table in line. If the root is still
+   named `CLAUDE.starter.md`, rename it to `CLAUDE.md` (`scripts/adopt.sh`
+   in the starter does this).
 3. **Delete what does not apply**, with the user's confirmation for each
    (these deletions follow this step, not the `rule-change` skill):
    rules marked *Applies if …*; the messenger-bot subsection of
@@ -38,8 +38,9 @@ root differ, the root wins.
    pointed at it: the root's pointer lists, rows in `docs/stacks.md`,
    checklist and calendar items, mentions in other rules and in the
    skills. A question of the brief stays even when its rule goes: it is
-   how the need is noticed again. The linter catches a leftover name in a pointer list and
-   nothing else from this list. A kept sentence moves to the nearest rule
+   how the need is noticed again. The linter catches a leftover name in a
+   pointer list and nothing else from this list. A kept sentence moves to
+   the nearest rule
    that stays. Record each deletion as one
    line in `docs/findings.md`, with the condition that brings it back.
 4. **Before the first line** — the six checklist items in the root:

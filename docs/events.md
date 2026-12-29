@@ -13,7 +13,7 @@ Events and jobs share one file because they share one mechanics:
 at-least-once delivery, an idempotent receiver, a payload version, leaving
 after commit. The difference is in meaning: **an event is a fact with zero or
 many subscribers; a job is a command with exactly one handler.** Neither is
-written from scratch: the queue is taken by stack ("DRY, YAGNI and
+written from scratch: the queue library is chosen for the stack ("DRY, YAGNI and
 ready-made solutions"), and the rules below are what one **checks** in the
 library taken, plus a thin adapter.
 
@@ -35,11 +35,15 @@ What frameworks call pre-events (`before_save`, `pre_persist`,
 
 **All three live in one seam, not in every method.** `[taken on faith]`
 "Before" and "during" live at the use case boundary: a command pipeline with
-one ordered list of middleware in bootstrap — the place where the pass and
-boundary validation ("model and data") are invoked, followed by transaction,
-logging and timing. A use case that calls an external system without
-rollback makes that call in its own step, which the list places before the
-transaction ("one capability"). "After" is raised by the aggregate
+one ordered list of middleware in bootstrap. The order, outermost first:
+logging and timing, so that a refusal is recorded too; the per-user lock,
+for a command run in the request ("users"); the pass and boundary validation
+("model and data"), under the lock, so that they read the state the previous
+call left; the transaction, which commits when the use case returns — that
+is "commit at the end of the use case" ("transactions"). A use case that
+calls an external system without rollback declares that call as a step of
+its own, and the pipeline runs the step after the pass and before the
+transaction ("transactions"). "After" is raised by the aggregate
 (`record(OrderPlaced)`) and handed over by the `UnitOfWork`. Replacing the
 execution is a port decorator ("OOP"), visible in the container assembly.
 Hooks like
@@ -99,7 +103,8 @@ separately, after commit, a crash in between silently loses the email;
 delivered before commit, the subscriber gets uncommitted state and an email
 about an order that does not exist. So the entity collects events, the
 `UnitOfWork` writes them in the same transaction — to the queue table or the
-outbox — and delivery to subscribers starts only after commit
+outbox; a use case enqueues a job through the same `UnitOfWork`, never
+through the queue client — and delivery to subscribers starts only after commit
 ("transactions"). **Checked by:** the `UnitOfWork` contract suite — rollback
 → zero deliveries, commit → at least one. How it is achieved is an adapter detail:
 
@@ -261,8 +266,9 @@ real one never.
 ## Where the rules end
 
 - **a single-module system without background work** sets up neither a
-  dispatcher nor a queue: the reaction to a fact is a call in the same use
-  case. The port appears with the first piece of work the consumer's
+  dispatcher nor a queue, and raises no events — the transition rule above
+  starts with the dispatcher: the reaction to a fact is a call in the same
+  use case. The port appears with the first piece of work the consumer's
   response must not wait for ("one capability") — whole, with the suite
   above: the suite checks the library rather than being written by hand, and
   costs a day, not a week;

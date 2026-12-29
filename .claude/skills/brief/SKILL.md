@@ -30,7 +30,7 @@ an early answer changes the later questions.
 ## How to ask
 
 - Every question has 2–4 answer options plus "other".
-- For tests, propose kinds from the palette in the root's "tests" section,
+- For tests, propose kinds from the palette in `docs/tests.md`,
   each with the risk it removes; always include "auto-select".
 - "I don't know" is an answer: record the question as open. A part that
   hangs on an open question does not start.

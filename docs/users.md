@@ -44,17 +44,17 @@ and `user`:
   identifiers: "who changed this" has an answer, especially when the answer
   is "we did".
 
-**Multi-tenancy is in the schema, not added later.** `[taken on faith]`
-Every user table carries the owner from day one; filtering goes through the
-pass ("model and data"), not through the query author's memory. Outside,
-"no such thing" and "not yours" are indistinguishable ("security"). The
-owner is a user by default. If the brief's second round ("workflow") says
-the data belongs to an organisation, the owner is the organisation, and a
-user reaches it through a membership that carries the role inside it; the
-system-wide roles above stay on the user. The column is
-`owner_id` either way; which of the two it names is an ADR written before
-the first migration, because the kind of owner cannot be changed without
-rewriting every query.
+**Multi-tenancy is in the schema, not added later.** `[taken on faith]` Every
+table that holds users' data carries the owner from its first migration —
+reference lists, system settings and the outbox do not; filtering goes through
+the pass ("model and data"), not through the query author's memory. Outside, "no
+such thing" and "not yours" are indistinguishable ("security"). The owner is a
+user by default. If the brief's second round ("workflow") says the data belongs
+to an organisation, the owner is the organisation, and a user reaches it through
+a membership that carries the role inside it; the system-wide roles above stay
+on the user. The column is `owner_id` either way; which of the two it names is
+an ADR written before the first migration, because the kind of owner cannot be
+changed without rewriting every query.
 
 **Authorisation on every access, not at session login.** `[inherited]`
 "Already logged in", "already said hello" is not an access state: every
@@ -71,8 +71,10 @@ channel — a bot, a chat, a multi-step form; otherwise delete it.*
   politely rejected, not applied to the current one.
 
 **Concurrent calls by one user double the state · the per-user queue.**
-`[inherited]` Two quick presses must not produce two orders: one user's
-runs of the same command never overlap and keep their order. Concurrent
+`[inherited]` Two quick presses must not run over each other: one user's
+runs of the same command never overlap and keep their order, so the second
+starts from the state the first left. Whether the second is a repeat to be
+dropped is the idempotency key's business ("transactions"). Concurrent
 calls by one owner — there the owner was a user — doubled the state under
 load, and a queue per owner closed it (appendix, item 9). The key is the
 acting user and the command, also where an organisation owns the data: two
@@ -90,8 +92,8 @@ subscribers (`docs/events.md`), are not held back.
   ("one capability") — taken before anything else, an external call
   included, and released after commit;
 - **checked by:** item 11 of the port contract suite (`docs/events.md`) for
-  jobs; for requests, a test: two concurrent calls by one user give one
-  effect, then the other.
+  jobs; for requests, a test: of two concurrent calls by one user, the
+  second sees the state the first committed.
 
 **Flood is suppressed at the entrance, before the queue.** `[taken on faith]`
 The rate limit **per user** sits before enqueuing: a hundred messages a second

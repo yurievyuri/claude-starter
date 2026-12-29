@@ -5,12 +5,12 @@ description: Close one part of a plan before moving to the next - outer test, un
 
 # Close a part
 
-The rules are the root's "tests" section and `docs/workflow.md`; the rules
+The rules are `docs/tests.md` and `docs/workflow.md`; the rules
 win where they differ. A part is closed when all of the following hold.
 
 1. **Red was seen.** Each new test failed before the code existed, and the
-   plan file keeps that failure for the part. If a test was never red, say so — it may be
-   repeating existing behaviour.
+   plan file keeps that failure for the part. If a test was never red, say
+   so — it may be repeating existing behaviour.
 2. **Green.** The part's closing criterion from the plan holds and the unit
    tests pass; the capability's outer test turns green with the last part.
 3. **Live run.** Drive the capability through its own channel: a real

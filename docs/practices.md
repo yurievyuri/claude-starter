@@ -7,6 +7,7 @@ The load-bearing rules from this file are lifted into the root rules file as
 full failure stories and the tooling-level practices that stay below the root's
 altitude. When one of these bites again in this project, the record moves to
 `docs/findings.md` and the tag is promoted — same mechanics as every rule.
+Where this file and the rules differ, the rules win.
 
 `[inherited]` — the whole file: every rule here was paid for on a previous
 project. Rules distilled from real sessions. Each one exists because its
@@ -50,7 +51,7 @@ the signal of the runs that matter.
 
 **Expensive suites are merge gates, not step gates.** Mutation testing, full
 e2e, long integration runs: once per logically complete part, and in full
-before the merge request. Running them after every edit turns minutes into
+at the merge, in CI ("tests"). Running them after every edit turns minutes into
 hours.
 
 *Cost of ignoring it:* ~20 mutation runs in one ticket where 3 would have given
@@ -122,12 +123,14 @@ A test that *prints* something instruction-shaped or success-shaped must not be
 able to color the verdict; only what the runner cannot fake counts — exit
 codes, counters, names of failures.
 
-So a boundary layer sits between the runner and the decider and passes up a
-digest: green → one line (passed, N tests, M seconds); red → failing test
-names, expected/actual, the minimal relevant trace. The layer is a cascade,
-cheapest first: a parser of the runner's format (deterministic, free), and a
-small model only where output is unstructured (e2e logs, panics). Giving a
-model what grep can do is the same ritual we ban in test selection.
+This applies when one model runs a suite for another; the layer is a script in
+`scripts/`, written with the first delegated run. So a boundary layer sits
+between the runner and the decider and passes up a digest: green → one line
+(passed, N tests, M seconds); red → failing test names, expected/actual, the
+minimal relevant trace. The layer is a cascade, cheapest first: a parser of the
+runner's format (deterministic, free), and a small model only where output is
+unstructured (e2e logs, panics). Giving a model what grep can do is the same
+ritual we ban in test selection.
 
 **The digest layer compresses; it never decides.** "Three failures look flaky,
 calling it green" from the cheap layer is the mutation-report incident all over

@@ -49,6 +49,10 @@ else
       < <(find docs -maxdepth 1 -name '*.md' ! -name 'cold-review-log.md' \
             ! -name 'brief-*' ! -name 'plan-*' | sort)
     FILES+=("docs/brief-$FEATURE.md" "docs/plan-$FEATURE.md")
+    # The ADRs the plan cites travel with it.
+    while IFS= read -r f; do [[ -f "$f" ]] && FILES+=("$f"); done \
+      < <(grep -oE 'docs/adr/[A-Za-z0-9._-]+\.md' "docs/plan-$FEATURE.md" \
+            2>/dev/null | sort -u)
     for f in docs/capabilities.md docs/structure.md docs/prior-art.md; do
       [[ " ${FILES[*]} " == *" $f "* ]] || FILES+=("$f")
     done

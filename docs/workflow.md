@@ -120,7 +120,10 @@ The plan holds the following, and nothing else is required of it:
 
 Without closing criteria a plan is a list of intentions.
 
-- **limit:** the brief and the plan are per capability, not per edit; but
+- **limit:** the brief and the plan are per capability, not per edit — a
+  change is a new capability when it gets its own product-feature line in
+  the registry, that is, it can be switched off on its own; a new use case
+  inside an existing feature is an edit; but
   what cannot be bolted on later always requires them, even in a ten-line
   edit. Three angles, not three rounds: a fourth review with the same eye
   teaches the team that review is a formality;
@@ -132,36 +135,38 @@ Without closing criteria a plan is a list of intentions.
   one a week later.
 
 **A branch lives briefly; a commit does one thing.** `[taken on faith]` The
-message explains **why**, not retells the diff. "Briefly" is one capability
-and at most ten working days: the branch carries the capability's parts as
-commits, takes in the main branch daily, and merges when the outer
-test turns green ("tests"). **Checked by:** a scheduled CI job lists the
-branches older than ten working days; each is a finding for the keeper —
-the capability was too large for one brief. **Limit:** documents and the
-project's own tooling — rules, CI, tool settings — take no branch (below);
-product and infrastructure code always does, even when nothing visible
-changes.
+message explains **why**, not retells the diff. "Briefly" is one capability and
+at most ten working days: the branch carries the capability's parts as commits,
+takes in the main branch daily, and merges when the outer test turns green
+("tests"). **Checked by:** a scheduled CI job lists the branches older than ten
+working days; each is a finding for the keeper — the capability was too large
+for one brief. **Limit:** documents and the project's own tooling — rules, CI,
+tool settings — take no branch (below); product and infrastructure code always
+does, even when nothing visible changes. How a merged change reaches staging and
+production — a branch, a tag or a pipeline stage — is the project's choice,
+written in an ADR and `docs/runbook.md`; the rules require only that production
+gets what passed staging ("database").
 
 **A commit is not done until it is pushed.** `[inherited]` What exists only
 on this machine exists until the first disk failure; pushing is part of the
 edit.
 
 **Green CI is the condition for merging.** `[inherited]` In CI: the build,
-linters (including the architecture one, "one capability", and the ban on
-direct printing, "observability"), types, tests, migrations ("database": the
-second run from the moment a production environment exists), secrets
-("security"), the contract check against the document ("documentation"), the
-document linter (root header, "origin tags"), links to the brief and plan on
-the first edit of a capability — recognised by a new product-feature line
-in `docs/capabilities.md` in the diff (a mechanism's line asks for
-nothing); the commit message or PR description then carries the path of
-the brief and of the plan, or of the ADR that holds them, checked by a
-grep on the name pattern; a feature added inside an existing module
-without a line escapes this, and only the reviewer's first question
-catches it. A check that can be skipped
-will be skipped on the worst day. Red CI on the main branch is fixed before
-continuing; a capability's outer test may stay red on its own branch until its
-last part ("tests").
+linters (including the architecture one, "one capability", and the ban on direct
+printing, "observability"), types, tests, the full mutation run ("tests"),
+migrations ("database": the second run from the moment a production environment
+exists), secrets ("security"), the contract check against the document
+("documentation"), the document linter (root header, "origin tags"), links to
+the brief and plan on the first edit of a capability — recognised by a new
+product-feature line in `docs/capabilities.md` in the diff (a mechanism's line
+asks for nothing); the commit message or PR description then carries the path of
+the brief and of the plan, or of the ADR that holds them, checked by a grep on
+the name pattern; a feature added inside an existing module without a line
+escapes this, and only the reviewer's first question catches it. A check that
+can be skipped will be skipped on the worst day. The list grows by stage: a
+check enters CI no later than the checklist stage that names it. Red CI on the
+main branch is fixed before continuing; a capability's outer test may stay red
+on its own branch until its last part ("tests").
 
 **An unreviewed change carries its author's blind spot into the main
 branch.** `[taken on faith]` The author reads what they meant, not what they
@@ -201,7 +206,10 @@ that stays empty three times is treated the same way. Found — the review
 is alive, the frequency can be thinned: clean because it is clean; not found
 — the review has gone blind, the angle is fixed, the review is not
 cancelled. A finding is what changed the plan or the code; a remark for the
-record is the same empty result, only more expensively dressed.
+record is the same empty result, only more expensively dressed. Whoever
+plants is not the reviewer: with one person and a model, one plants and the
+other reviews. The defect lives on a branch that is never merged; in a
+revision of the rules it is a rule copied with its check removed.
 
 **The report names what was checked, not what was inferred.** `[inherited]`
 "The tests passed" and "it works" are different statements; gates that were
