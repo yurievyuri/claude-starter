@@ -34,7 +34,7 @@ project's palette and when a kind becomes mandatory:
 | unit | the logic of a part | the first part (the "red unit" cycle) |
 | integration | seams with the real DBMS and nodes | the first capability ("database") |
 | e2e / acceptance | the capability as a whole | the first capability (levels below) |
-| mutation | the quality of the tests themselves | the first green (below) |
+| mutation | the quality of the tests themselves | the first closed part (below) |
 | contract | the stub and the adapter do not diverge | the first port with a stub (below) |
 | regression | what was fixed does not come back | the first defect ("workflow") |
 | smoke | the deploy is alive: health + the key use case | the first deploy |
@@ -67,24 +67,29 @@ after another: at the first failure nobody knows whose half it is. Signs of
 violation: "I'll finish the tests later"; red next to another part's new
 code; an edit on top of mutations that were never run.
 
-**Green gates do not replace a live run.** `[inherited]`
-All the production defects of a two-day ticket were found by hand — a
-screenshot, a real action, state through a debug API — after five rounds of
-review and one hundred percent mutation: mutation checks the quality of the
-tests, not the correctness of the product, and is not an oracle of
-correctness. So closing a part includes running the capability live, through
-its own channel. Per-function tests are silent about a missed condition
+**Green gates do not replace a live run.** `[inherited]` All the production
+defects of a two-day ticket were found by hand — a screenshot, a real action,
+state through a debug API — after five rounds of review and one hundred percent
+mutation: mutation checks the quality of the tests, not the correctness of the
+product, and is not an oracle of correctness. So closing a part includes running
+the capability live, through its own channel; a part closed before the channel
+exists is run through its real entry point, and the report says that the channel
+was not exercised. Per-function tests are silent about a missed condition
 between surfaces — for a capability with several surfaces the plan carries a
-table "surface × application state": what can be shown where; that is
-exactly the class it catches (appendix, item 17).
+table "surface × application state": what can be shown where; that is exactly
+the class it catches (appendix, item 17).
 
 **Tests are checked by mutation, not by coverage.** `[inherited]`
 A surviving mutant is an unpinned **decision**, not an uncovered line.
 Principles independent of the tool:
 
-- **a vanished mutant is more dangerous than a survivor:** a survivor is
-  visible in the report, a vanished one silently shrinks the check while the
-  final score looks excellent (appendix, item 7);
+- **a vanished mutant is more dangerous than a survivor:** a survivor is visible
+  in the report, a vanished one silently shrinks the check while the final score
+  looks excellent (appendix, item 7). **Checked by** (`[taken on faith]`): CI
+  compares the list of mutants with the previous run by the tool's own
+  identifiers; where it has none, by count per file. One gone without a change
+  in its code fails; equal counts do not show that one mutant was replaced by
+  another;
 - "did not apply" is read on a par with the score;
 - a process crash counts as failed tests, not as "did not build";
 - **the check is checked by a fake:** a known-bad input must fail the run —
@@ -107,7 +112,9 @@ A rule that moved into uncoverable code (a spike, a script, a migration)
 leaves the check silently.
 
 **A test is no place for randomness.** `[taken on faith]` Time, randomness,
-identifiers — through a port ("architecture"), pinned in tests. A flaky test
-is fixed or deleted.
+identifiers — through a port ("architecture"), pinned in tests; a shuffled order
+or a generated example is random by a seed that the report prints and the next
+run can repeat. A flaky test is fixed; it is deleted only when another test pins
+the same decision.
 
 ---

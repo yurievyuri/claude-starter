@@ -34,6 +34,6 @@ The steps below are enough on their own; the starter repository's
 Disagree out loud when a requested rule has no nameable damage or no
 possible check: a wrong rule costs more than the argument about it.
 
-A tag is promoted only by an event. A refuted rule is rewritten, not
+A tag is promoted only by an incident. A refuted rule is rewritten, not
 removed. A rule whose damage is no longer possible is deleted, with one
 line in `docs/findings.md`.

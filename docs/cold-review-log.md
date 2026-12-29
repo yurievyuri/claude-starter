@@ -265,3 +265,47 @@ before the pass, the presenter owns the words and the adapter the form,
 the keeper of an adopted project is not the starter's author, an anonymous
 caller is an actor. Those ten answers have not been read by anyone.
 
+## 2026-12-29 · document · review #5
+
+`mode: full` · `reviewer: model of another vendor (GPT)` · package: the
+`cold-review` branch, `b07056d` (0.3.2) · raw output:
+`docs/cold-review-runs/2026-12-29-external-full-document-b07056d.md`.
+
+**Warmth caveat.** The reader had no history of the project and says that it
+opened neither `main` nor this log. The package itself was not clean: the
+non-compliance table quoted counts and names from review #4. That text has
+left the root. By its own account this is the coldest run so far.
+
+**Questions to the author: 154.** The reader counted every finding as a
+question, so the number is not comparable with 21, 22 and 26. Findings: 154
+— kind 1 (name) 12, kind 2 (action) 2, kind 3 (check) 31, kind 4 (term) 5,
+kind 5 (reference) 6, kind 6 (contradiction) 49, kind 7 (unanswerable) 49.
+
+The reader grouped them into 61 and proposed a decision for each; the
+assistant that maintains the rules judged the groups against the text, and
+the two argued it out in issue 1 of the public repository, with sources.
+Outcome: 22 groups accepted, 25 accepted in a narrower form, 10 without an
+edit, 4 deferred. The reader withdrew a claim about RFC 5545 that erratum
+4271 reverses; the assistant withdrew a key lookup that came after the
+external call it was meant to guard. Deferred with a reason: checks for
+identifiers and money (64–65), for milestones (66, 71), a budget reserved in
+advance (72), escaping in digests (148). Findings that a rule names no check
+stay under the "requirement 2" row unless an edit gave it one.
+
+The worst defects were a day old and the assistant's own: one lock for every
+caller who has not logged in, and a pipeline that asked for the user's lock
+before it knew the user.
+
+The edits were read by five separate runs that got the text and no history.
+Two read the whole change: 15 and 8 findings. Three attacked only the
+external step and the rules around it: 6, 5 and 5. They broke two designs in
+a row, both of which charged twice after a crash.
+
+The reader of review #5 then read the result, 7 findings, two of them defects
+in the scripts: the linter let a `[verified]` tag on a whole section pass,
+and the review runner could package the wrong ADR. The third design still
+charged twice when a right was revoked between the charge and the
+redelivery. The rule was not patched but rewritten as three states of one
+operation: open, started, settled. Two more runs attacked it, 5 and 3
+findings, none of them a second charge. All are answered by edits; the
+answers to the last three have not been read by anyone.

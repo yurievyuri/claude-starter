@@ -10,8 +10,9 @@ done. This skill is the procedure; the rules win where they differ.
 
 ## Order
 
-Ask in three rounds. Do not start a round until the previous one is closed;
-an early answer changes the later questions.
+Ask in three rounds. Do not start a round until the previous one is closed —
+every question answered or recorded as open; an early answer changes the later
+questions.
 
 1. **Why and for whom.** The task, the consumer, what counts as done, and
    by which sign it will be visible that it went badly. The failure

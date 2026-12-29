@@ -31,8 +31,9 @@ incognito mode or another person. A conversation inside the project will not
 be cold — there is project memory there, and the review comes out warmer than
 it seems, and the illusion of independence is worse than its absence.
 
-One reader is cold **once**. It is a consumable resource: spend it on a
-version you consider ready.
+One reader is cold **once** per subject; a model started in a fresh context is a
+new reader. It is a consumable resource: spend it on a version you consider
+ready.
 
 ## Package
 
@@ -42,13 +43,14 @@ number would stop being comparable between reviews.
 
 **For a task:** the root rules file and `docs/`, except the log, as for a
 document — the text of most rules is there, not in the root;
-`docs/brief-<capability>.md` and `docs/plan-<capability>.md` — the subject
-of the review; `docs/capabilities.md` and `docs/structure.md` — otherwise
-it is not visible that the capability already exists and is sprawling;
-`docs/prior-art.md` — otherwise the reviewer will propose what was already
-looked at and rejected; the ADRs the plan cites. Nothing else. "`docs/`"
-here is every `docs/*.md` except the log and the briefs and plans of other
-capabilities, so `docs/architecture.md` is in it.
+`docs/brief-<capability>.md` and `docs/plan-<capability>.md`, or the one ADR
+that holds both ("workflow"), given to the script by its path — the subject of
+the review; `docs/capabilities.md` and `docs/structure.md` — otherwise it is not
+visible that the capability already exists and is sprawling; `docs/prior-art.md`
+— otherwise the reviewer will propose what was already looked at and rejected;
+the ADRs the plan cites. Nothing else. "`docs/`" here is every `docs/*.md`
+except the log and the briefs and plans of other capabilities, so
+`docs/architecture.md` is in it.
 
 The ready text to hand to the reader is `docs/cold-review-handoff.md`: the
 package, the role and the response format in one file, handed over together
@@ -115,11 +117,8 @@ two cannot drift apart; the script reads them from that file.
 7. **A question that cannot be answered from the text.** Every such question
    is a defect of the document, not a gap in the reviewer.
 
-For a task, add: a decision taken without an answer in the brief; a part
-without a closing criterion; a rule violation not recorded in the
-non-compliance table; what cannot be bolted on later ("DRY, YAGNI and
-ready-made solutions"); duplication of a capability already in
-`capabilities.md`.
+These are the kinds for a document. A task has its own seven, in its text in
+`docs/cold-review-handoff.md`; they replace these.
 
 Not counted: disagreement with a rule, a proposal of a different practice, a
 remark on style. The correctness of the rules is reviewed by whoever has the

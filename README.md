@@ -14,7 +14,7 @@ projects built on it go better.
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-**Current version:** 0.3.2, 29 December 2026. See [what changed](CHANGELOG.md)
+**Current version:** 0.4.0, 29 December 2026. See [what changed](CHANGELOG.md)
 and [how to change a rule](CONTRIBUTING.md).
 
 ## What changes in a rule
@@ -48,11 +48,12 @@ Claude Code.
    ```
 
    It copies the rules as `CLAUDE.md`, the `docs/` folder, two scripts, the
-   skills and the two licence notices. It overwrites nothing: if one of those
+   skills and the two licence notices, and writes the version of the rules
+   at the top of `CLAUDE.md`. It overwrites nothing: if one of those
    files already exists, it stops before copying anything.
 
 2. Open your project in Claude Code and call the `start-project` skill. It
-   asks for your stack, records it, keeps your column in
+   asks for your stack, records it, keeps your columns in
    [the table of tools](docs/stacks.md) and walks through the first
    checklist: six items, about half a day.
 
@@ -64,6 +65,23 @@ Claude Code.
 
 Without Claude Code, do step 2 by hand: the root file has a "Step zero" and
 a "Before the first line" checklist.
+
+### Move to a newer version
+
+Nothing updates by itself: your project has deleted rules it doesn't need and
+changed others, and a script would undo that. The version you have is at the
+top of your `CLAUDE.md`. In your clone of this repository:
+
+```sh
+git fetch --tags
+git diff v0.4.0 v0.5.0 -- CHANGELOG.md CLAUDE.starter.md docs scripts .claude
+```
+
+Put your version first and the newer one second. The diff starts with the new
+changelog entries. Carry over what you want, change the version at the top of
+`CLAUDE.md` and run the linter. You can give this to Claude Code:
+"move our rules from 0.4.0 to 0.5.0 by this diff, keep our deletions and
+edits".
 
 ## What you get
 
@@ -113,8 +131,8 @@ The linter fails on a missing section, a reference to an appendix item that
 doesn't exist, a rule name in the root with no rule behind it in `docs/`, a
 `docs/` file missing from the document table, a line wider than 84
 characters, non-English text, a missing author line, an origin tag split
-across two lines, and a `[verified]` tag while `docs/findings.md` doesn't
-exist. It warns when the root grows past 1200 lines and when a rule has no
+across two lines, and a `[verified]` tag while `docs/findings.md` holds no
+dated incident. It warns when the root grows past 1200 lines and when a rule has no
 origin tag.
 
 The test plants each of those defects in a copy and fails if the linter lets
@@ -132,10 +150,10 @@ The counts on 29 December 2026, from `lint-rules.py --stats`:
 
 | What was counted | Number |
 |---|---|
-| Rule paragraphs that carry an origin tag | 158 |
+| Rule paragraphs that carry an origin tag | 162 |
 | of them `[inherited]` from two earlier projects | 54 |
-| of them `[taken on faith]` | 104 |
-| Explicit "checked by" markers | 52 |
+| of them `[taken on faith]` | 108 |
+| Explicit "checked by" markers | 62 |
 
 Of the six skills, only `start-project` has been run: three times, on an
 empty project with Claude Code 2.1.358, and not in full. Its step "before
@@ -143,22 +161,20 @@ the first line" was skipped and its version check had no network. Every run
 found defects in the skill; it has not been run since the third fix. The
 other five have not been run.
 
-Two more things follow from the table. Fewer than a third of the rules name
+Two more things follow from the table. Fewer than half of the rules name
 their check in a marked line; the rest name it inside the text or rest on
-review. And the
-checks for your code are named, not shipped: you wire in the tools from your
-column of [the table](docs/stacks.md) once you have a stack.
+review. And the checks for your code are named, not shipped: you wire in the
+tools from your columns of [the table](docs/stacks.md) once you have a stack.
 
-Four reviews are on record. The first was a simulation by an assistant that
-had helped write the rules. The other three were run by an AI model in a
-separate process and produced 48, 41 and 48 findings. The reader would have
-had to ask the author 21, 22 and 26 times: the number is rising, and the
-rules call that drift. No finding is open: each was answered by an edit,
-rejected with a reason, or recorded in the table of rules that are
-knowingly not met. The answers to the last review were read once more by a
-separate run, and its ten findings were answered too; nobody has read those
-ten answers. [The review log](docs/cold-review-log.md) has all of it. None
-of the reviews was fully cold, and the log says why.
+Five reviews are on record. The first was a simulation by an assistant that
+had helped write the rules. Three were run by an AI model in a separate
+process and produced 48, 41 and 48 findings. The fifth was done by a model of
+another vendor that had never seen the project: 154 findings. Every one was
+answered by an edit, rejected or deferred with a reason, or recorded in the
+table of rules that are knowingly not met. The answers were read again by
+separate runs, which found real defects in them; the last few answers have
+not been read by anyone. [The review log](docs/cold-review-log.md) has all of
+it, and says how cold each reading was.
 
 ## Who it won't suit
 

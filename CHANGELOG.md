@@ -1,8 +1,72 @@
 # Changelog
 
-The version is in `README.md`. A change to what a rule requires raises the
-second number; fixes that leave the requirements as they were raise the
-third.
+The version is the top entry here, repeated in `README.md` and set as a tag
+on the release. A change to what a rule requires raises the second number;
+fixes that leave the requirements as they were raise the third. Version 1.0
+comes when a real project has been built on these rules; from then on a
+change that breaks an adopted project raises the first.
+
+## 0.4.0 · 29 December 2026
+
+Review #5, by a model of another vendor: 154 findings in 61 groups. What a
+project on these rules has to do differently:
+
+**Calls and concurrency**
+
+- A charge, a shipment or any effect that cannot be undone is never called
+  from a request: the command opens an operation on the resource and
+  enqueues its job. Once started, an operation ends only by its own outcome.
+- The pipeline has ten steps in a fixed order; the switch, identity and the
+  idempotency key have their place in it.
+- The per-user lock covers requests and jobs alike. It no longer applies to
+  callers who have not logged in: there it put every login into one line.
+- An attempt is counted when the job is leased; a worker that lost its lease
+  cannot complete the job.
+- Ownership, not only fitness, is read again inside the transaction.
+
+**Data and access**
+
+- Roles are data, rights are code. A repository belongs to an aggregate.
+  `Shared/` holds only what no module owns.
+- A system role gives no access to an organisation's data by itself.
+- A schedule in the hour lost to the clock change runs an hour later, in the
+  repeated hour once.
+
+**Operations and contract**
+
+- An alert can be lost with the process, its record cannot. The address in a
+  security milestone goes to a destination of its own.
+- An API gets typed fields, not localised strings. A new required input is a
+  breaking change.
+- CSP is enforced before the first deploy. Production takes the artifact by
+  the digest that passed staging.
+
+**Process**
+
+- `[verified]` needs an incident; the linter looks for a dated one.
+  `docs/findings.md` is created on adoption, with the keeper's name.
+- A solo review is bound to the commit it read. An edit that weakens a check
+  takes a branch. Mutants are compared by identity, not by score.
+- A release is a change that someone outside the team can use.
+
+**Versions**
+
+- New rule, "workflow": a project has a version — a tag set by CI, an entry
+  in `CHANGELOG.md`, the number in the log and on the "ready" route.
+- The previous version of an API works beside the new one until an announced
+  day.
+- `adopt.sh` writes the version of the rules into the project's `CLAUDE.md`;
+  `README.md` says how to move to a newer one. Releases have tags.
+
+**Scripts**
+
+- The linter reads a `[verified]` tag on a whole section too, and compares
+  the version in `README.md` with the top entry here.
+- `cold-review.sh` takes the path of an ADR that holds the brief and plan.
+
+Three rules have new names. The language row has left the non-compliance
+table: its trigger was a cold review of this edition. The root is 1128 lines
+of 1200.
 
 ## 0.3.2 · 29 December 2026
 

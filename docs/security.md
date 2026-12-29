@@ -86,17 +86,18 @@ a linter on `dangerouslySetInnerHTML` and `v-html`.
 
 **A browser session is a cookie with flags, rotation and expiry.**
 `[taken on faith]` (A07) A cookie without `HttpOnly` is read by a script,
-without `Secure` by the network, without `SameSite` by another site; a
-session that did not change its identifier at login is fixation: the
-attacker handed the victim their identifier in advance. Hence three flags,
-the identifier changes at login and on role change, the session has two
-expiries — idle and absolute, and logout kills the session on the server
-(state in the database, "one capability"), not just the cookie.
-**Checked by:** a test on `Set-Cookie` — all three flags; a test — the
-identifier before and after login differ; a test — after logout the old
-identifier is rejected. **Limit:** a machine client uses a bearer token in a
-header, not a cookie; a token in `localStorage` is forbidden by a linter —
-any script on the page can read it.
+without `Secure` by the network, without `SameSite` by another site; a session
+that did not change its identifier at login is fixation: the attacker handed the
+victim their identifier in advance. Hence three flags, the identifier changes at
+login and on role change, the session has two expiries — idle and absolute, and
+logout kills the session on the server (state in the database, "one
+capability"), not just the cookie. **Checked by:** a test on `Set-Cookie` — all
+three flags; a test — the identifier before and after login differ; a test —
+after logout the old identifier is rejected; a test — a role change gives a new
+identifier; two tests with the clock moved — the idle and the absolute expiry
+each end the session. **Limit:** a machine client uses a bearer token in a
+header, not a cookie; a token in `localStorage` is forbidden by a linter — any
+script on the page can read it.
 
 **A mutating request is protected from forgery.** `[taken on faith]` (CSRF) The
 browser sends the cookie on its own, and a foreign page with a `POST` form to
@@ -119,40 +120,44 @@ test — a reset token used a second time is rejected. **Trigger condition:** th
 first password login; a project on an external identity provider only does
 without it.
 
-**Login cannot be brute-forced.** `[taken on faith]` (A07)
-Without an attempt limit, passwords get guessed and leaked credential pairs
-get replayed against our login (credential stuffing). The limit is per
-account and per address, with growing delay and 429; the response to "no
-such user" and "wrong password" is the same, in timing too — a consequence of
-"least privilege" above. **Checked by:** a test — N failures → 429; a test —
-the texts and codes of the two refusals match. **The trigger condition** for
-a second factor is the first role acting over other people's data ("users");
-before it, it is friction with nothing to protect.
+**Login cannot be brute-forced.** `[taken on faith]` (A07) Without an attempt
+limit, passwords get guessed and leaked credential pairs get replayed against
+our login (credential stuffing). The limit is per account and per address, with
+growing delay and 429; the response to "no such user" and "wrong password" is
+the same, in timing too — a consequence of "least privilege" above. **Checked
+by:** a test — N failures → 429; a test — the texts and codes of the two
+refusals match, and the password check runs, at the same cost, for an account
+that does not exist. That catches an early exit; equal time to the millisecond
+is not promised and not tested. **The trigger condition** for a second factor is
+granting the right to act over other people's data ("users"), the first
+administrator included; before it, it is friction with nothing to protect.
 
 **Security headers and CORS on every response, by test.** `[taken on faith]`
-(A05) Without `frame-ancestors` the page gets put in someone else's `iframe`
-and clicks get hijacked; without HSTS the first visit goes over HTTP; CORS with
-`*` and credentials hands data to any origin. Headers are set by one HTTP
-middleware at the edge, before routing — so a response that never reaches a
-handler carries them too: HSTS, `X-Content-Type-Options: nosniff`,
-`Content-Security-Policy` with `frame-ancestors`, `Referrer-Policy`; CORS is an
-explicit list of origins. **Checked by:** an integration test on any response —
-the headers are there; a test — a foreign origin does not get
-`Access-Control-Allow-Credentials`. **Limit:** CSP starts as `report-only`,
-tightened by reports rather than by faith: a strict policy on day one breaks
-inline scripts and gets switched off for good ("a check that fires on false
-positives").
+(A05) Without `frame-ancestors` the page gets put in someone else's `iframe` and
+clicks get hijacked; without HSTS the first visit goes over HTTP; CORS with `*`
+and credentials hands data to any origin. Headers are set by one HTTP middleware
+at the edge, before routing — so a response that never reaches a handler carries
+them too: HSTS, `X-Content-Type-Options: nosniff`, `Content-Security-Policy`
+with `frame-ancestors`, `Referrer-Policy`; CORS is an explicit list of origins.
+**Checked by:** an integration test on any response — the headers are there; a
+test — a foreign origin does not get `Access-Control-Allow-Credentials`.
+**Limit:** CSP starts as `report-only`, tightened by reports rather than by
+faith, and is enforced before the first deploy, once the acceptance tests pass
+on staging with it enforced: a strict policy on day one breaks inline scripts
+and gets switched off for good ("a check that fires on false positives").
 
-**A user's file is its content, not its name.** `[taken on faith]` (A08)
-An executable named `.png` served from our domain is foreign code on our
-users' machines; an upload without a limit is a full disk. The type is by
-content signature and an allow-list, not by extension and not by the
-client's header; the size limit fires **before** the body is read (413);
-storage is under a generated name in object storage ("configuration"), not in
-the service's directory; serving is with `Content-Disposition` and `nosniff`,
-images are re-encoded. **Checked by:** a test — an `.exe` named `.png` is
-rejected; a test — a body over the limit is rejected without being read in
-full. **Trigger condition:** the first upload.
+**A user's file is its content, not its name.** `[taken on faith]` (A08) An
+executable named `.png` served from our domain is foreign code on our users'
+machines; an upload without a limit is a full disk. The type is by content
+signature and an allow-list, not by extension and not by the client's header;
+the size limit fires **before** the body is read when the declared length is
+over it (413), and otherwise the bytes are counted while reading and the first
+one over the limit ends it; storage is under a generated name in object storage
+("configuration"), not in the service's directory; serving is with
+`Content-Disposition` and `nosniff`, images are re-encoded. **Checked by:** a
+test — an `.exe` named `.png` is rejected; a test — a body over the limit, with
+a declared length and without one, is rejected without being read in full.
+**Trigger condition:** the first upload.
 
 **An outgoing request to a user-supplied address does not reach the
 internal network.** `[taken on faith]` (A10) A URL from a form that our
@@ -166,13 +171,13 @@ a redirect to an internal address is not followed. **Trigger condition:** the
 first user-supplied URL.
 
 **A security event is a milestone before the investigation, not after.**
-`[taken on faith]` (A09) A breach without milestones is seen a month later
-from someone else's email. Failed and successful login, authorisation
-refusal, role change, password reset, an admin's action over other people's
-data ("users") — milestones with the actor, the address and the outcome
-("observability"), with a named retention period; a spike in refusals is an
-alert. **Checked by:** a test — every event in the list writes a milestone; a
-test — the spike threshold fires on a fake.
+`[taken on faith]` (A09) A breach without milestones is seen a month later from
+someone else's email. Failed and successful login, authorisation refusal, role
+change, password reset, an admin's action over other people's data ("users") —
+milestones with the actor, the address and the outcome, in a destination of
+their own with a named retention period ("observability"); a spike in refusals
+is an alert. **Checked by:** a test — every event in the list writes a
+milestone; a test — the spike threshold fires on a fake.
 
 
 ## Where the rules end

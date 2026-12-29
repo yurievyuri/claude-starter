@@ -12,9 +12,16 @@ as do the checklists and the non-compliance table.
 `[taken on faith]` — the whole section, except "a failure is part of the
 contract": that half is `[inherited]` ("security").
 
-**Compatibility is broken explicitly and in advance.** Fields may be added;
-changing meaning, type or requiredness only comes with a new version. A
-silent change breaks a client that is not in this repository.
+**Compatibility is broken explicitly and in advance.** Optional fields may be
+added; a new required input, like a change of meaning, type or requiredness,
+only comes with a new version. A silent change breaks a client that is not in
+this repository. Where the version is given is one decision for the whole API,
+in an ADR. The new version and the previous one work side by side; both are
+*supported*. The day the previous one is switched off is announced together with
+the new one, the length is the project's number, and calls to it are counted, so
+that the day surprises nobody. **Limit:** a contract whose every client is
+replaced in the same deploy needs no versions; an installed application and an
+open browser tab are not replaced, wherever their code lives.
 
 **A failure is part of the contract.** The machine error code is stable; the
 text may change, the code does not. Different troubles, different codes:
@@ -22,8 +29,9 @@ text may change, the code does not. Different troubles, different codes:
 distinguishable by the client; "not yours" is indistinguishable from "not
 found" from outside ("security").
 
-**Compatibility is checked by a test** against the previous version of the
-contract — review does not catch it.
+**Compatibility is checked by a test** against the previous state of the
+contract within a supported version — review does not catch it. The first
+published contract is the first baseline.
 
 **Limits are declared:** body size, number of items, rate, timeout. An
 undeclared limit exists anyway — it just gets discovered in production.

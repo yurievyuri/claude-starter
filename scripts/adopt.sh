@@ -22,7 +22,23 @@ for f in "${FILES[@]}"; do
   [[ ! -e "$DST/$f" ]] || { echo "exists: $DST/$f" >&2; exit 1; }
 done
 
-cp "$SRC/CLAUDE.starter.md" "$DST/CLAUDE.md"
+# The version travels with the copy, or in half a year nobody knows which
+# rules the project lives by and what has changed since.
+VERSION="$(sed -n 's/^## \([0-9][0-9.]*\) .*/\1/p' "$SRC/CHANGELOG.md" | sed -n 1p)"
+[[ -n "$VERSION" ]] || { echo "no version in $SRC/CHANGELOG.md" >&2; exit 1; }
+STAMP="*Rules: Claude Starter $VERSION, adopted $(date +%F)."
+if [[ "$(git -C "$SRC" rev-parse --show-toplevel 2>/dev/null)" == "$SRC" ]]; then
+  STAMP="*Rules: Claude Starter $VERSION ($(git -C "$SRC" rev-parse --short HEAD)), adopted $(date +%F)."
+fi
+awk -v stamp="$STAMP" '
+  { print }
+  !done && /^\*Author/ { author = 1 }
+  author && !done && /\*$/ {
+    print ""; print stamp
+    print "Source: https://github.com/yurievyuri/claude-starter*"; done = 1 }
+' "$SRC/CLAUDE.starter.md" > "$DST/CLAUDE.md"
+grep -q '^\*Rules: Claude Starter' "$DST/CLAUDE.md" \
+  || { echo "the version did not get into CLAUDE.md" >&2; exit 1; }
 for f in "${FILES[@]}"; do
   mkdir -p "$DST/$(dirname "$f")"
   cp "$SRC/$f" "$DST/$f"

@@ -9,8 +9,9 @@ only when we measure **the environment's behaviour** (build, cache, proxy,
 execution time, consumption), not the behaviour of our own code — tests exist
 for the latter.
 
-The condition for returning to the root: a second such experiment in a
-quarter, or the first decision made on its numbers.
+What returns to the root is the conclusion of an experiment, one line in the
+rule it changes; the procedure stays here. The condition: a second such
+experiment in a quarter, or the first decision made on its numbers.
 
 **A number without its measurement conditions is not a number.**
 `[inherited]` Version, volume, hardware, cold or warm run — otherwise there

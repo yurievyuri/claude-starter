@@ -13,9 +13,11 @@ win where they differ. A part is closed when all of the following hold.
    so — it may be repeating existing behaviour.
 2. **Green.** The part's closing criterion from the plan holds and the unit
    tests pass; the capability's outer test turns green with the last part.
-3. **Live run.** Drive the capability through its own channel: a real
-   request, a real action, the state inspected afterwards. For several
-   surfaces, walk the plan's "surface × application state" table.
+3. **Live run.** Drive the capability through its own channel: a real request, a
+   real action, the state inspected afterwards. For several surfaces, walk the
+   plan's "surface × application state" table. If the channel does not exist
+   yet, use the part's real entry point and say in the report that the channel
+   was not exercised.
 4. **Mutations ran** on the files this part changed — once, now, not after
    every edit. Survivors are killed or recorded in the plan with a reason.
    Read "did not apply" and the mutant count as carefully as the score: a

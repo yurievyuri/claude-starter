@@ -15,9 +15,12 @@ Checks what can be checked mechanically; exits 1 on any error.
   6. no triple blank lines;
   7. English only: no Cyrillic anywhere, docs/adr/ included;
   8. the author line appears exactly once in every document of the rules;
-  9. a rule tagged [verified] requires docs/findings.md to exist;
+  9. a rule tagged [verified] requires a dated entry in the "Incidents"
+     section of docs/findings.md;
  10. an origin tag is not split across two lines (a reflow does that, and
-     the tag then reads as missing).
+     the tag then reads as missing);
+ 11. in the starter itself, the version in README.md is the top entry of
+     CHANGELOG.md.
 
 Checks 5, 6 and 8 apply to the rules themselves, not to the documents a
 project writes for itself (PROJECT_DOCS below): those are only checked for
@@ -178,12 +181,32 @@ for path in project_docs + sorted((REPO / "docs" / "adr").glob("*.md")):
             err(path, n, "Cyrillic text (the canon is English)")
 
 # 9. [verified] needs the findings file
-verified = sum(len(re.findall(r"\*\*,? `\[verified\]`",
-                              squash(p.read_text(encoding="utf-8"))))
-               for p in rule_files)
-if verified and not (REPO / "docs" / "findings.md").is_file():
+# A tag counts after a rule's name, in brackets inside a rule, or at the start
+# of a paragraph, where it covers a whole section.
+verified = sum(len(re.findall(r"(?:\*\*,?\s+|^\s*|\()`\[verified\]`", para))
+               for p in rule_files
+               for para in p.read_text(encoding="utf-8").split("\n\n"))
+findings = REPO / "docs" / "findings.md"
+if verified and not findings.is_file():
     err(ROOT, 1, f"{verified} rule(s) tagged [verified], "
         "but docs/findings.md does not exist")
+elif verified:
+    section = re.search(r"^## [^\n]*incident.*?(?=^## |\Z)",
+                        findings.read_text(encoding="utf-8"),
+                        re.M | re.S | re.I)
+    if not section or not re.search(r"\d{4}-\d{2}-\d{2}", section.group(0)):
+        err(findings, 1, f"{verified} rule(s) tagged [verified], but the "
+            "incidents section holds no dated entry")
+
+# 11. one version of the starter in both places
+readme, changes = REPO / "README.md", REPO / "CHANGELOG.md"
+if ROOT.name == "CLAUDE.starter.md" and readme.is_file() and changes.is_file():
+    said = re.search(r"\*\*Current version:\*\* ([\d.]*\d)",
+                     readme.read_text(encoding="utf-8"))
+    top = re.search(r"^## ([\d.]*\d) ", changes.read_text(encoding="utf-8"), re.M)
+    if not said or not top or said.group(1) != top.group(1):
+        err(readme, 1, f"version {said and said.group(1)} is not the top entry "
+            f"of CHANGELOG.md ({top and top.group(1)})")
 
 # warning: root size
 if len(root_lines) - 1 > THRESHOLD:

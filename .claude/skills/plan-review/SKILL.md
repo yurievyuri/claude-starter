@@ -39,8 +39,10 @@ angles is yours to run in this conversation.
    than it looks, where else this shape occurs. Separate context again.
 
 Record each review in the plan file: who or what ran it, the findings, what
-changed. A finding is what changed the plan; a remark for the record is
-not one. An edit made after review is reviewed again, the edit included.
+changed. Record every finding, the rejected ones too; the count of empty reviews
+takes only those that changed the plan. A change of decisions, order or criteria
+after review is reviewed again, the edit included; adding review traces, red
+failures and mutants is not such a change.
 
 ## Report
 

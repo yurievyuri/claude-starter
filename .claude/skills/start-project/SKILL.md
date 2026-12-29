@@ -11,18 +11,21 @@ root differ, the root wins.
 
 0. **Commit the rules as they were copied**, before any change: a deleted
    rule is restored from that commit.
-1. **Stack.** Ask for language, framework, DBMS and environment if they
-   are not decided. Check current versions at the source today, not from
-   memory (root, "DRY, YAGNI and ready-made solutions"). Record stack,
-   versions and the date of the check in `docs/adr/0001-stack.md`. If the
-   source cannot be reached, write the version as open in the ADR and say
-   so in the report; do not fill it from memory.
-2. **Collapse the stack table.** In `docs/stacks.md`, keep the column for
-   this stack and delete the others; if the stack has no column, add one
-   (root, "How to read this for your stack"), and bring the root's list
-   of stacks and the notes under the table in line. If the root is still
-   named `CLAUDE.starter.md`, rename it to `CLAUDE.md` (`scripts/adopt.sh`
-   in the starter does this).
+1. **Stack.** Ask for language, framework, DBMS and environment if they are not
+   decided. Check current versions at the source today, not from memory (root,
+   "DRY, YAGNI and ready-made solutions"). Record stack, versions and the date
+   of the check in `docs/adr/0001-stack.md`. Create `docs/findings.md` with the
+   keeper's name (ask; by default whoever is adopting the rules) and the first
+   dates of the calendar (root, "documentation"), then the headings "Incidents",
+   "Deletions", "Revisions", "Experiments". If the source cannot be reached,
+   write the version as open in the ADR and say so in the report; do not fill it
+   from memory.
+2. **Collapse the stack table.** In `docs/stacks.md`, keep the column of every
+   language the project uses and delete the others; if one has no column, add it
+   (root, "How to read this for your stack"), and bring the root's list of
+   stacks and the notes under the table in line. If the root is still named
+   `CLAUDE.starter.md`, rename it to `CLAUDE.md` (`scripts/adopt.sh` in the
+   starter does this).
 3. **Delete what does not apply**, with the user's confirmation for each
    (these deletions follow this step, not the `rule-change` skill):
    rules marked *Applies if …*; the messenger-bot subsection of

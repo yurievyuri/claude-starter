@@ -10,7 +10,7 @@ trap 'rm -rf "$TMP"' EXIT
 FAILED=0
 
 fresh() { rm -rf "$TMP/c"; mkdir "$TMP/c"; cp -r "$SRC/CLAUDE.starter.md" \
-  "$SRC/README.md" "$SRC/CONTRIBUTING.md" "$SRC/docs" "$SRC/scripts" "$TMP/c/"; }
+  "$SRC/README.md" "$SRC/CHANGELOG.md" "$SRC/CONTRIBUTING.md" "$SRC/docs" "$SRC/scripts" "$TMP/c/"; }
 
 # expect <name> <exit-code> <message-substring>
 expect() {
@@ -59,12 +59,48 @@ fresh; sed -i 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited
   "$TMP/c/docs/workflow.md"
 expect "verified without findings" 1 "docs/findings.md does not exist"
 
+sed -i 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited\]`/**A commit is not done until it is pushed.** `[verified]`/' \
+  "$TMP/c/docs/workflow.md"
+printf '# Findings\n\n## Incidents\n\n## Revisions\n\n2026-01-01: none\n' > "$TMP/c/docs/findings.md"
+expect "verified without an incident" 1 "holds no dated entry"
+printf '# Findings\n\n## Incidents\n\n2026-01-01: a push was lost\n' > "$TMP/c/docs/findings.md"
+expect "verified with an incident passes" 0 "0 errors"
+
 fresh; printf '\n**A planted rule with a broken tag.** `[taken on\nfaith]` Text.\n' >> "$TMP/c/docs/users.md"
 expect "origin tag split across lines" 1 "origin tag is split across two lines"
 
 fresh; sed -i 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited\]`/**A commit is not done until it is pushed.**/' \
   "$TMP/c/docs/workflow.md"
 expect "rule without a tag (warning)" 0 "rule paragraph without an origin tag"
+
+# docs/api-contract.md has a tag for the whole section: it covers a rule that
+# carries none, and a rule's own tag is still read.
+fresh; printf '\n**A planted rule under the tag of its section.** Text.\n' >> "$TMP/c/docs/api-contract.md"
+expect "a section tag covers its rules" 0 "0 errors, 0 warnings"
+
+fresh; printf '\n**A planted rule with a tag of its own.** `[verified]` Text.\n' >> "$TMP/c/docs/api-contract.md"
+expect "a rule's own tag overrides the section's" 1 "docs/findings.md does not exist"
+
+fresh; sed -i '0,/`\[taken on faith\]` — the whole section/s//`[verified]` — the whole section/' \
+  "$TMP/c/docs/api-contract.md"
+expect "a verified tag on a whole section" 1 "docs/findings.md does not exist"
+
+fresh; sed -i 's/^\(\*\*Current version:\*\*\) [0-9.]*[0-9]/\1 99.0.0/' "$TMP/c/README.md"
+expect "README and CHANGELOG disagree on the version" 1 "is not the top entry"
+
+# The task package holds the ADR that was named, not one with a similar name.
+fresh; mkdir -p "$TMP/c/docs/adr"
+echo "# another decision" > "$TMP/c/docs/adr/0002-orders.md"
+echo "# the brief and the plan" > "$TMP/c/docs/adr/0003-orders.md"
+pkg() { (cd "$TMP/c" && GIT_CEILING_DIRECTORIES="$TMP" COLD_REVIEW_PACKAGE="$TMP/c/$1.txt" \
+  bash scripts/cold-review.sh min "$2" >/dev/null 2>&1); }
+if pkg a docs/adr/0003-orders.md && grep -q "FILE: docs/adr/0003" "$TMP/c/a.txt" \
+    && ! grep -q "FILE: docs/adr/0002" "$TMP/c/a.txt" \
+    && ! pkg b docs/adr/0009-orders.md; then
+  echo "ok:   the task package holds the ADR that was named"
+else
+  echo "FAIL: the task package holds the ADR that was named"; FAILED=1
+fi
 
 # Adoption: an empty project gets a set that lints clean, and a project's own
 # documents do not trip the checks meant for the rules.
@@ -73,6 +109,12 @@ if bash "$SRC/scripts/adopt.sh" "$TMP/p" >/dev/null 2>&1; then
   echo "ok:   adopt into an empty project"
 else
   echo "FAIL: adopt into an empty project"; FAILED=1
+fi
+if grep -q "^\*Rules: Claude Starter $(sed -n 's/^## \([0-9][0-9.]*\) .*/\1/p' "$SRC/CHANGELOG.md" | sed -n 1p)[ ,]" \
+    "$TMP/p/CLAUDE.md"; then
+  echo "ok:   the project knows the version of its rules"
+else
+  echo "FAIL: the project knows the version of its rules"; FAILED=1
 fi
 rm -rf "$TMP/c"; mv "$TMP/p" "$TMP/c"
 printf '# Brief\n\n%0100d\n' 0 > "$TMP/c/docs/brief-orders.md"

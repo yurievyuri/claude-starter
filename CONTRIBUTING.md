@@ -53,7 +53,7 @@ The author line appears once, in the header of every document:
    degenerates into a rite;
 5. **a trigger condition** for anything that is not needed at once.
 
-A tag is promoted only by an event. A rule whose damage is no longer
+A tag is promoted only by an incident. A rule whose damage is no longer
 possible is deleted, with a record. A refuted rule is rewritten, not
 removed.
 

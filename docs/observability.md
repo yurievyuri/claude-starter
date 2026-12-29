@@ -37,7 +37,10 @@ unhealthy.
   reassembled out of the queue;
 - texts are English ("language"); no secrets or personal data in the log
   ("security"): masking is in the adapter, with a test — not in the memory of
-  every writer.
+  every writer. People are written as identifiers. The one exception is the
+  address in a security milestone: it goes to a destination of its own, with
+  restricted access and its own retention, and is cut from the record before the
+  general destinations see it; a test looks for it there.
 
 **One log channel; behaviour by decorators · OCP.** `[inherited]`
 Destinations compose without knowing about each other:
@@ -55,32 +58,37 @@ every protection that fired. The check: **what happened can be reconstructed
 from the log without reading the code or accessing the database.** The
 reverse is a rule too: a log that everything gets written to cannot be read.
 
-**Notifications have one entry point, from day one.** `[inherited]` A
-`Notifier` port with a "to the log" implementation for the development period —
-otherwise the code grows `TODO: notify`. `Notifier` is the last mile shared by
-the two kinds below: an alert to an engineer and a message to a user both reach
-a person through it; what differs is what triggers them. A message to a
-user is sent outside the transaction, through the queue ("one capability"):
-the first real one is the first work a response must not wait for, so the
-queue port appears with it (`docs/events.md`), and until then `Notifier`
-writes to the log. An alert does not take the queue: `Alerting` hands it to
-`Notifier` directly (below). Alert only on
-what a human is obliged to react to: a noisy alert gets switched off in the
-first week and becomes worse than none — the same rule as for a check that
-fires on false positives ("security").
+**Notifications have one entry point, from day one.** `[inherited]` A `Notifier`
+port with a "to the log" implementation for the development period — otherwise
+the code grows `TODO: notify`. `Notifier` is the last mile shared by the two
+kinds below: an alert to an engineer and a message to a user both reach a person
+through it; what differs is what triggers them. A message to a user is sent
+outside the transaction, through the queue ("one capability"): the first real
+one is the first work a response must not wait for, so the queue port appears
+with it (`docs/events.md`), and until then `Notifier` writes the message's key
+to the log — not its text and not the recipient. An alert does not take the
+queue: `Alerting` hands it to `Notifier` directly (below). Alert only on what a
+human is obliged to react to: a noisy alert gets switched off in the first week
+and becomes worse than none — the same rule as for a check that fires on false
+positives ("security").
 
 **Technical alerting hangs off the log, not written separately.**
 `[taken on faith]` `error`/`critical` is already a declaration of "must be
-known"; a second mechanism with the same meaning is a sprawled capability
-("one capability"). Alerting is the `Alerting` handler in the chain (the
-diagram above), not a notifier call next to the log write. Mandatory:
-suppression of repeats by key, rate limiting, sending outside the request
-and not through the queue: an alert about the database or the queue must
-not depend on them. A metric threshold and a non-empty dead-letter reach a
-person by the same path: the check that notices them writes an `error`
-record. An
-alerter that fails the operation or recursively writes about its own failure
-is more dangerous than none.
+known"; a second mechanism with the same meaning is a sprawled capability ("one
+capability"). Alerting is the `Alerting` handler in the chain (the diagram
+above), not a notifier call next to the log write. Mandatory: suppression of
+repeats by key, rate limiting, sending outside the request and not through the
+queue: an alert about the database or the queue must not depend on them. The
+record leaves the process first — standard output or the collector — and only
+then does the same process send the alert: after the response, or after the job
+or the scheduled run where there is none. A process that dies in between loses
+the alert, not the record. That is the loss window; a collector that raises
+alerts from the records has none, and takes the sending over where an alert must
+not be lost. **Checked by:** a test — the process is killed between the record
+and the alert, in a request and in a job: the record is there. A metric
+threshold and a non-empty dead-letter reach a person by the same path: the check
+that notices them writes an `error` record. An alerter that fails the operation
+or recursively writes about its own failure is more dangerous than none.
 
 **User notifications never go through the log.** `[taken on faith]` "Order
 shipped" is a domain event (`docs/events.md`): delivery guarantee, history,
@@ -148,9 +156,11 @@ investigation turns into matching by time.
   critical path or the first load-bearing external node. Before that, a
   cross-cutting identifier and a structured log are enough; spans would be
   written ahead ("DRY, YAGNI and ready-made solutions");
-- **the sampling decision is made at the root and passed on:** sampling
-  decided by every node separately gives fragments instead of traces;
-  failures are kept whole, the rest by share;
+- **the sampling decision is made at the root and passed on:** sampling decided
+  by every node separately gives fragments instead of traces. A decision made at
+  the start cannot know about a later failure, so failures are kept in the log,
+  always; keeping their traces whole needs a decision at the end (tail
+  sampling), and even then late spans get lost;
 - **a trace is the same data:** retention period, ban on secrets and personal
   data — as for the log (above, "security");
 - **checked by:** an end-to-end test — a request that produced a job and an

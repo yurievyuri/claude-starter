@@ -8,6 +8,7 @@
 #   scripts/cold-review.sh min             # document, subject only
 #   scripts/cold-review.sh full <feature>  # task: brief+plan+registry+structure+prior-art
 #   scripts/cold-review.sh min <feature>   # task: brief+plan only
+#       # <feature> may be the path of an ADR that holds the brief and plan
 #   COLD_REVIEW_PACKAGE=out.md scripts/cold-review.sh full
 #       # no run: write the reader text and the package to out.md, to hand
 #       # to a reader this script cannot start (a person, another model)
@@ -49,21 +50,29 @@ if [[ -z "$FEATURE" ]]; then
   fi
 else
   SUBJECT="task-$FEATURE"
+  # The subject: the brief and the plan, or the one ADR that holds both,
+  # named by its path - a guess by the name can pick another decision.
+  TASK=("docs/brief-$FEATURE.md" "docs/plan-$FEATURE.md")
+  if [[ "$FEATURE" == docs/adr/*.md ]]; then
+    [[ -f "$FEATURE" ]] || { echo "missing $FEATURE" >&2; exit 1; }
+    TASK=("$FEATURE"); SUBJECT="task-$(basename "$FEATURE" .md)"
+  fi
   if [[ "$MODE" == "full" ]]; then
     FILES=("$ROOT")
     while IFS= read -r f; do FILES+=("$f"); done \
       < <(find docs -maxdepth 1 -name '*.md' ! -name 'cold-review-log.md' \
             ! -name 'brief-*' ! -name 'plan-*' | sort)
-    FILES+=("docs/brief-$FEATURE.md" "docs/plan-$FEATURE.md")
+    FILES+=("${TASK[@]}")
     # The ADRs the plan cites travel with it.
-    while IFS= read -r f; do [[ -f "$f" ]] && FILES+=("$f"); done \
-      < <(grep -oE 'docs/adr/[A-Za-z0-9._-]+\.md' "docs/plan-$FEATURE.md" \
+    while IFS= read -r f; do
+      [[ ! -f "$f" || " ${FILES[*]} " == *" $f "* ]] || FILES+=("$f")
+    done < <(grep -ohE 'docs/adr/[A-Za-z0-9._-]+\.md' "${TASK[@]}" \
             2>/dev/null | sort -u)
     for f in docs/capabilities.md docs/structure.md docs/prior-art.md; do
       [[ " ${FILES[*]} " == *" $f "* ]] || FILES+=("$f")
     done
   else
-    FILES=("docs/brief-$FEATURE.md" "docs/plan-$FEATURE.md")
+    FILES=("${TASK[@]}")
   fi
 fi
 
