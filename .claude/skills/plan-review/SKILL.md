@@ -21,7 +21,9 @@ the rules differ.
   state": what may be shown where;
 - if the capability spans more than one module or adds a load-bearing node,
   a one-page design in `docs/architecture.md`: components, ports, data
-  flow, transaction boundaries, behaviour when each node fails.
+  flow, transaction boundaries, behaviour when each node fails;
+- a section "Progress": under a heading for each part — its state, "now", and
+  "tried and dropped". It starts with every part "not started".
 
 ## Review — by angle, not by count
 
@@ -41,8 +43,8 @@ angles is yours to run in this conversation.
 Record each review in the plan file: who or what ran it, the findings, what
 changed. Record every finding, the rejected ones too; the count of empty reviews
 takes only those that changed the plan. A change of decisions, order or criteria
-after review is reviewed again, the edit included; adding review traces, red
-failures and mutants is not such a change.
+after review is reviewed again, the edit included; adding progress, review
+traces, red failures and mutants is not such a change.
 
 ## Report
 

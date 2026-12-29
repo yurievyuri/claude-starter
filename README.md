@@ -14,7 +14,7 @@ projects built on it go better.
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-**Current version:** 0.4.1, 29 December 2026. See [what changed](CHANGELOG.md)
+**Current version:** 0.5.0, 29 December 2026. See [what changed](CHANGELOG.md)
 and [how to change a rule](CONTRIBUTING.md).
 
 ## What changes in a rule
@@ -150,10 +150,10 @@ The counts on 29 December 2026, from `lint-rules.py --stats`:
 
 | What was counted | Number |
 |---|---|
-| Rule paragraphs that carry an origin tag | 162 |
+| Rule paragraphs that carry an origin tag | 166 |
 | of them `[inherited]` from two earlier projects | 54 |
-| of them `[taken on faith]` | 108 |
-| Explicit "checked by" markers | 62 |
+| of them `[taken on faith]` | 112 |
+| Explicit "checked by" markers | 66 |
 
 Of the six skills, only `start-project` has been run: three times, on an
 empty project with Claude Code 2.1.358, and not in full. Its step "before

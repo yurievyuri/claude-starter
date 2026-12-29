@@ -6,6 +6,22 @@ fixes that leave the requirements as they were raise the third. Version 1.0
 comes when a real project has been built on these rules; from then on a
 change that breaks an adopted project raises the first.
 
+## 0.5.0 · 29 December 2026
+
+Versioning of the code while it is being written, and its progress,
+"workflow":
+
+- A commit at every green step; a failed step is thrown away back to the last
+  commit. A closed part names its last commit in the plan.
+- What is pushed is not rewritten. A branch enters the main one by a merge
+  commit, without squashing, and is undone by one revert.
+- Two executors at the same time have separate branches and working copies.
+- The state of the work is kept in the plan file, in the section "Progress",
+  and changes in the same commit as the code: for each part its state, what is
+  being done now, what was tried and dropped. A new session starts from it.
+- The line in `CHANGELOG.md` is written in the branch of the change, under
+  "Unreleased"; the release turns it into a number.
+
 ## 0.4.1 · 29 December 2026
 
 - `README.md`: moving to a newer version goes by the commit written at the

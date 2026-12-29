@@ -115,9 +115,9 @@ The plan holds the following, and nothing else is required of it:
 - for a capability with several surfaces, the table "surface × application
   state" ("tests");
 - a link to the design, when its condition above has fired;
-- as the work goes: the traces of the reviews and, for each closed part,
-  the new tests' failures from before the code and the surviving mutants
-  with a reason ("tests").
+- as the work goes: the section "Progress" (below), the traces of the reviews
+  and, for each closed part, the new tests' failures from before the code and
+  the surviving mutants with a reason ("tests").
 
 Without closing criteria a plan is a list of intentions.
 
@@ -129,8 +129,8 @@ Without closing criteria a plan is a list of intentions.
   edit. Three angles, not three rounds: a fourth review with the same eye
   teaches the team that review is a formality;
 - an edit of the plan's decisions, order or criteria after review is reviewed
-  again, including the edit itself; adding review traces, red failures and
-  mutants is not such an edit;
+  again, including the edit itself; adding progress, review traces, red failures
+  and mutants is not such an edit;
 - **checked by:** both are artifacts (`docs/brief-*.md`, `docs/plan-*.md` or
   ADR sections) with traces of the reviews; surviving mutants with a reason
   ("tests") go there too. A verbal brief is indistinguishable from a missing
@@ -149,6 +149,86 @@ changes. How a merged change reaches staging and production — a branch, a tag 
 a pipeline stage — is the project's choice, written in an ADR and
 `docs/runbook.md`; the rules require only that production gets what passed
 staging ("database").
+
+**One wrong step costs the whole day's work when there is nothing to return to ·
+a commit at every green step.** `[taken on faith]` A model executor rewrites ten
+files in a minute; without a commit before it, the working version is gone
+together with the failed one. The step is the smallest: the red unit, its code,
+green — commit, push ("tests"). A step that did not work out is thrown away back
+to the last commit and begun again, not patched on top. The message's first line
+says what changed, the body says why and names the part of the plan or the
+defect; the branch is named after the capability in `docs/capabilities.md`, a
+fix — after the defect. **Checked by:** a closed part in the plan names its last
+commit ("Progress", below), and CI fails when that commit is not in the branch;
+a part closed by a single commit is a question to its report. **Limit:** a
+commit is a point to return to, not a claim that the part is done; a trial that
+will be thrown away needs no message beyond "trial" and is not merged.
+
+**A rewritten history takes away the way back.** `[taken on faith]` What is
+pushed is not changed: no amend, no rebase, no force push — the review, the
+progress log and the other executor refer to commits by their hash. The main
+branch comes into the capability's branch by a merge. A mistake is undone by a
+new commit, `git revert`.
+
+- **The branch enters the main one by a merge commit, not squashed:** the parts
+  stay readable, and the whole capability is undone by one revert of that merge.
+  The search for the commit that broke something goes along the main branch
+  first (`git bisect --first-parent`): a branch may hold red commits, the main
+  one does not.
+- **A revert returns the code, not the data:** the file of a migration that has
+  already run is taken out of the revert (`git revert -m 1 --no-commit`, then
+  the file is restored), otherwise the next deploy fails on its absence; what it
+  did is undone by a new migration ("database"). In production the switch is
+  tried first ("configuration"), the revert second.
+- **A reverted branch does not come back by merging it again** — git considers
+  it merged; the revert itself is reverted.
+- **Checked by:** the host forbids force pushes and deletion on the main branch,
+  forbids force pushes on the others, and allows only merge commits into the
+  main one.
+- **Limit:** a secret that got into history is revoked first ("security");
+  cleaning the history after that is the owner's decision, announced to everyone
+  who has a clone.
+
+**Two executors in one directory overwrite each other's work.**
+`[taken on faith]` Each executor, human or model, has their own branch and their
+own working copy (`git worktree`, in an ignored folder of the project), and the
+parts given out at the same time do not touch the same files: a conflict of
+meaning merges without a conflict of text. What they share — a port, a schema,
+an event — is merged into the capability's branch first, and only then is the
+work divided. **Checked by:** git does not check out one branch in two working
+copies, and CI runs on the merged result, not on each branch alone. **Trigger
+condition:** the second executor at the same time.
+
+**The next session starts from guesses when the state of the work lives in a
+conversation · the progress log.** `[taken on faith]` A conversation ends, is
+compressed or belongs to someone else; the next executor redoes what is done and
+tries again what has already failed. The state is kept in the plan file, in a
+section "Progress", and changes in the same commit as the step it describes:
+
+- **a heading for each part, and its executor writes only under it:** two
+  branches then meet without a conflict. The state — not started, in progress,
+  closed or blocked, and what it waits for. "Closed" is written by a commit of
+  its own, documents only, that names the last commit of the code: a commit
+  cannot name itself;
+- **now:** one or two lines — what is being done, what the next step is, what is
+  red and why. Rewritten each time, not appended;
+- **tried and dropped:** what did not work, with the reason and the evidence —
+  an error, a number. This is the only list that grows: the diff does not show
+  it. A decision goes in an ADR, an incident in `docs/findings.md`; here there
+  is a link.
+
+A session starts by reading "Progress" and comparing it with the branch: `git
+log`, `git status`. Where they differ, git is right and the section is corrected
+before any code. It ends, or stops halfway, with "now" updated and everything
+pushed. **Checked by:** CI on a branch of the capability fails when its own
+commits (`git log --first-parent --no-merges`, so that taking in the main branch
+does not count) change product code and the plan is untouched, and before the
+merge into the main branch when a part is not closed; a separate run given only
+the repository names the next step, and a wrong answer is a finding about the
+section. **Limit:** it is not a diary — what a commit already says is not
+retold. Work without a plan, a fix or a small edit, has the commit messages and
+the merge request's description for its log; after the merge the section is not
+touched.
 
 **A commit is not done until it is pushed.** `[inherited]` What exists only
 on this machine exists until the first disk failure; pushing is part of the
@@ -174,9 +254,9 @@ on its own branch until its last part ("tests").
 **Nobody can say what is running or what has changed since · the project's
 version.** `[taken on faith]` An error in the log that does not lead to a commit
 is investigated in the wrong code. Every release has one number, taken from the
-top entry of `CHANGELOG.md`; CI puts the tag on the commit it builds and writes
-the number and the commit into the artifact, nobody types them in by hand. A
-number that did not pass staging is not used again.
+top numbered entry of `CHANGELOG.md`; CI puts the tag on the commit it builds
+and writes the number and the commit into the artifact, nobody types them in by
+hand. A number that did not pass staging is not used again.
 
 - **The number tells the consumer what to expect:** the first digit — something
   they rely on is broken, the second — something new, the third — a fix. A
@@ -184,17 +264,23 @@ number that did not pass staging is not used again.
   the date and the commit instead; its `CHANGELOG.md` then goes by date, with an
   entry only for what a user will notice, and CI asks for none.
 - **The entry says what changed for the user** and what to do when upgrading, a
-  manual step or a new setting; it is not a list of commits.
+  manual step or a new setting; it is not a list of commits. The line is written
+  in the branch of the change itself, under "Unreleased"; the release puts a
+  number in place of that word, the highest one its lines require. Collected on
+  the day of the release from memory, it misses the breaking change.
 - **The version is visible** in the start milestone and in every log record
   ("observability"), and in the answer of the "ready" route, but only to a
   caller with the deploy's own token: a probe needs the status alone, and a
   stranger learns which known holes to try.
 - **It is not the version of the contract, the schema or a payload:** each of
   those has its own ("external contract", "database", `docs/events.md`).
-- **Checked by:** CI does not build a release whose number has no entry, or
-  whose tag already stands on another commit (a repeated run on the same commit
-  goes on); after a deploy the smoke test compares the version that the "ready"
-  route returns with the one that was sent.
+- **Checked by:** a merge request with product code and no new line under
+  "Unreleased" fails, unless its description says "not visible to the user" (a
+  product that goes by date has neither the section nor this check); CI does not
+  build a release whose number has no entry, or whose tag already stands on
+  another commit (a repeated run on the same commit goes on); after a deploy the
+  smoke test compares the version that the "ready" route returns with the one
+  that was sent.
 - **Trigger condition:** the first deploy; before it, the commit is enough.
 
 **An unreviewed change carries its author's blind spot into the main branch.**

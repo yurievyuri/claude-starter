@@ -25,7 +25,13 @@ win where they differ. A part is closed when all of the following hold.
 5. **The same shape elsewhere.** For every fix made in this part, ask where
    else that shape occurs and check there.
 6. **Documents.** A changed contract is in the specification; a new
-   capability is in `docs/capabilities.md`; a new event is in the registry.
+   capability is in `docs/capabilities.md`; a new event is in the registry;
+   what a user will notice has a line in `CHANGELOG.md` under "Unreleased"
+   (from the first deploy).
+7. **Progress.** The working tree is clean and pushed; "Progress" in the plan
+   says the part is closed, names the last commit of its code and the next
+   step, and keeps what was tried and dropped. This is a commit of its own,
+   documents only.
 
 Match the effort to what changed: an edit with no executable code needs no
 test run.
