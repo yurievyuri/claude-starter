@@ -20,7 +20,8 @@ as do the checklists and the non-compliance table.
 | by whom | an engineer | a user, an administrator |
 
 The boundary: **is it needed for the application to start and reach the
-database?** Yes — environment/YAML; no — the database.
+database, or is it the address of an external system?** Yes — environment/YAML;
+no — the database.
 
 **Secrets come only from the environment or a secret store.** `[inherited]`
 Configuration files in the repository hold no secrets; a file with secrets
@@ -38,10 +39,10 @@ history nor author:
   capability off (below);
 - access goes through a typed `Settings` port ("one capability"), not a
   query from a use case;
-- reads are cached in an external cache or with a short TTL ("one
-  capability"): invalidation on write reaches only its own instance, the
-  others live until the TTL expires; an unbounded local cache is that very
-  state in the process;
+- reads are cached in an external cache or with a short TTL ("one capability"):
+  invalidation on write reaches only its own instance, the others live until the
+  TTL expires; an unbounded local cache is that very state in the process. The
+  TTL is a stated number: it is how long a switch takes to act;
 - a settings change is a milestone with the actor ("observability"): "who
   switched the check off" has an answer;
 - uploads and reports go to object storage behind a port, not the service's
@@ -67,22 +68,28 @@ code:
 
 - **switching off is complete:** the capability's code does not execute. A
   hidden button is not switching off: the capability can be reached directly
-  ("users");
-- **the flag is checked at the capability's entry point**, not by `if`s
-  across the code: a flag checked in fifteen places will be skipped in the
-  sixteenth — the same damage as a protection that can be left unwired
-  ("architecture");
+  ("users"). Its jobs that have not started stay in the queue without spending
+  attempts and check that the work is still needed when it is on again. What has
+  already been sent to an external system is not recalled, and settling it —
+  reconciliation, an attempt without an answer (`docs/events.md`) — goes on
+  while the feature is off;
+- **the flag is checked at the capability's entry point**, the third step of the
+  pipeline (`docs/events.md`), not by `if`s across the code: a flag checked in
+  fifteen places will be skipped in the sixteenth — the same damage as a
+  protection that can be left unwired ("architecture");
 - **switched off is an honest state:** a clear "unavailable" ("output"), not
   an error; the capability's data survives switching off — off ≠ deleted;
 - **the default is off:** a new capability is turned on explicitly (the rule
   above);
-- **checked by:** the "flag off" case is a mandatory test of the capability:
-  the system is alive, the capability is honestly unavailable, the toggle
-  acts without a deploy or a restart.
+- **checked by:** the "flag off" case is a mandatory test of the capability, run
+  through every entry use case on its line in the registry: the system is alive,
+  the capability is honestly unavailable, the toggle acts without a deploy or a
+  restart.
 
-**One build, many environments.** `[taken on faith]` The artifact is not
-rebuilt per environment; the only difference is configuration. Otherwise the
-untested goes to production.
+**Rebuilding ships untested bytes · one build, many environments.**
+`[taken on faith]` The artifact is not rebuilt per environment; the only
+difference is configuration. **Checked by:** the deploy to production takes the
+artifact by the digest that passed staging, and refuses any other.
 
 **Infrastructure is brought up by code, not by hand in a console.**
 `[taken on faith]` *Applies if the project is deployed anywhere — a cloud,

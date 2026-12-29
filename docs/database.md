@@ -41,14 +41,17 @@ Unit of Work ("transactions"); a repository does not open transactions. The
 isolation level is explicit where the logic relies on it. **No network calls
 inside a transaction.**
 
-**A connection comes from the pool and is always returned.**
-`[taken on faith]` The pool size is set explicitly; `connect`/`statement`/
-`idle-in-transaction` timeouts are set; release is in `finally` or through a
-block API. An unset timeout equals infinity.
+**A connection comes from the pool and is always returned.** `[taken on faith]`
+The pool size is set explicitly; `connect`/`statement`/ `idle-in-transaction`
+timeouts are set; release is in `finally` or through a block API. An unset
+timeout equals infinity. **Checked by:** a test with a pool of one — the use
+case throws, the next one still gets a connection.
 
-**Database failure is an expected state.** `[taken on faith]`
-Retries only for retryable errors (deadlock, serialization failure), with an
-attempt limit and jitter, and only on top of idempotency ("transactions").
+**Database failure is an expected state.** `[taken on faith]` Retries only for
+retryable errors (deadlock, serialization failure), with an attempt limit and
+jitter, and only on top of idempotency ("transactions"). What is repeated is the
+whole local transaction with the decisions made in it, and never the external
+call made before it.
 
 **Parameterised queries only.** `[taken on faith]`
 SQL concatenation is forbidden without exceptions; dynamic identifiers go by
@@ -56,11 +59,13 @@ allow-list. The application role has no DDL ("security"); DDL belongs to a
 separate migrations account the service does not have at runtime.
 
 **The schema changes by migrations, forward and one at a time.**
-`[taken on faith]` Editing an applied migration is forbidden — only a new
-one. Compatibility both ways: **expand → migrate → contract**, otherwise
-rolling back the application version means losing data. Long operations do
-not block the deploy: indexes concurrently, backfills in batches outside the
-migration.
+`[taken on faith]` Editing an applied migration is forbidden — only a new one;
+**checked by:** the migration tool compares checksums of the applied ones, and a
+difference fails the deploy. Compatibility both ways: **expand → migrate →
+contract**, otherwise rolling back the application version means losing data;
+the contract step waits until no running version, and none we may still roll
+back to, reads or writes the old field. Long operations do not block the deploy:
+indexes concurrently, backfills in batches outside the migration.
 
 **There are three database environments, each with its own name.**
 `[taken on faith]` **Production**; **staging** — permanent, with a snapshot
@@ -78,7 +83,8 @@ scratch by the same chain, and nothing is true only there:
   before it, CI runs "from scratch" only;
 - a production deploy does not start until the migration has passed
   staging;
-- schema version comparison is automatic: a mismatch is a build error;
+- schema version comparison is automatic: each environment is compared with the
+  version expected at that step of the rollout, and a mismatch stops the deploy;
 - **production credentials are unreachable from non-production
   configurations**: different accounts and secrets, otherwise one day a
   `TRUNCATE` goes to the wrong place;
@@ -152,9 +158,12 @@ profile, otherwise from the channel, and only then from the project default.
 - **a day, a month and "today" are local notions:** a daily report, a daily
   limit and a reminder are computed in the owner's zone, otherwise the day
   boundary drifts for half the users;
-- **the daylight saving transition is not a rarity but a mandatory case:**
-  the hour that never was and the hour that happened twice break schedules
-  and repeats;
+- **the daylight saving transition is not a rarity but a mandatory case:** the
+  hour that never was and the hour that happened twice break schedules and
+  repeats. The default is that of iCalendar (RFC 5545, section 3.3.5): a time
+  inside the gap uses the offset before it (02:30 runs at 03:30), a repeated
+  time runs once, at its first occurrence; a billing date or a deadline that
+  needs another answer says so in the brief;
 - **checked by:** tests on the transition hour in both directions and on a
   user whose zone differs from the server's; the clock goes through a port
   ("architecture"), pinned in tests ("tests"); a linter forbids naive time

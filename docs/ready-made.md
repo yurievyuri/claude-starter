@@ -35,11 +35,11 @@ review of other people's projects cancelled our own expensive plan
 - **what was found and rejected is recorded** in `docs/prior-art.md`:
   "looked at X, did not take it because Y" saves the next person the same
   loop;
-- **what is removed is removed whole:** a dependency goes — its port, its line
-  in `docs/capabilities.md` and its wiring point go with it; what stays is an
-  entry in `docs/prior-art.md` on why it was removed. A port without an
-  implementation and a registry with a ghost cost more than the absence of
-  both;
+- **what is removed is removed whole:** a dependency goes — its adapter and its
+  wiring point go with it, and so do the port and the line in
+  `docs/capabilities.md` unless another implementation uses them; what stays is
+  an entry in `docs/prior-art.md` on why it was removed. A port without an
+  implementation and a registry with a ghost cost more than the absence of both;
 - **the version is checked at the source on the day of choice, not taken from
   memory:** the current release, its date, supported language and DBMS
   versions, deprecation notices — from the project's documentation and
@@ -49,8 +49,9 @@ review of other people's projects cancelled our own expensive plan
   check go into the ADR: a year later it will be visible what exactly went
   stale;
 - **take the latest stable, not the newest:** pre-releases and a version
-  released this week are other people's uncaught bugs on our project; lagging
-  a major version is justified by a reason in the ADR, not by forgetfulness;
+  released this week are other people's uncaught bugs on our project — but a fix
+  for a known vulnerability is taken at once; lagging a major version is
+  justified by a reason in the ADR, not by forgetfulness;
 - the rule's limit is the same as YAGNI's: a dependency is also a cost
   (updates, vulnerabilities, other people's deadlines). A one-line function is
   no reason to pull in a package.

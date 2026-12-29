@@ -21,9 +21,10 @@ and the one arguing is wrong in advance.
 - questions come with 2–4 answer options plus "other": choosing is faster
   than composing, and the options show the forks;
 - **the order of questions is fixed: an early answer changes the set of later
-  ones.** Something asked out of turn gets asked again — the identifier
-  format before it is known who sees the resource is asked in vain. Three
-  rounds; the next does not start until the previous is closed:
+  ones.** Something asked out of turn gets asked again — the identifier format
+  before it is known who sees the resource is asked in vain. Three rounds; the
+  next does not start until the previous is closed — every question answered or
+  recorded as open:
   1. **why and for whom:** the task, the consumer, what counts as "done" and
      **by which sign it will be visible that it went badly**. The failure
      criterion is assembled here, before the plan: one invented afterwards is
@@ -68,11 +69,11 @@ and the one arguing is wrong in advance.
   that starts with code passes its assumptions off as requirements.
 
 **The design is drawn before the plan if the capability spans more than one
-module.** `[taken on faith]` The plan answers "in what order", the design "how
-it is built". Without the second, the architecture forms after the fact from
-whatever was written first, and gets reworked together with the code. Trigger
-condition: the capability touches more than one module or introduces a
-load-bearing node (storage, queue, external system); a single-module one does
+module or adds a load-bearing node.** `[taken on faith]` The plan answers "in
+what order", the design "how it is built". Without the second, the architecture
+forms after the fact from whatever was written first, and gets reworked together
+with the code. Trigger condition: the capability touches more than one module or
+introduces a load-bearing node (storage, queue, external system); any other does
 not need it, the plan copes. The content is a page, not a document: components
 and their boundaries, the ports between them, the data flow, transaction
 boundaries ("transactions"), what happens when each node fails. It lives in
@@ -127,8 +128,9 @@ Without closing criteria a plan is a list of intentions.
   what cannot be bolted on later always requires them, even in a ten-line
   edit. Three angles, not three rounds: a fourth review with the same eye
   teaches the team that review is a formality;
-- an edit of the plan after review is reviewed again, including the edit
-  itself ("workflow");
+- an edit of the plan's decisions, order or criteria after review is reviewed
+  again, including the edit itself; adding review traces, red failures and
+  mutants is not such an edit;
 - **checked by:** both are artifacts (`docs/brief-*.md`, `docs/plan-*.md` or
   ADR sections) with traces of the reviews; surviving mutants with a reason
   ("tests") go there too. A verbal brief is indistinguishable from a missing
@@ -141,11 +143,12 @@ takes in the main branch daily, and merges when the outer test turns green
 ("tests"). **Checked by:** a scheduled CI job lists the branches older than ten
 working days; each is a finding for the keeper — the capability was too large
 for one brief. **Limit:** documents and the project's own tooling — rules, CI,
-tool settings — take no branch (below); product and infrastructure code always
-does, even when nothing visible changes. How a merged change reaches staging and
-production — a branch, a tag or a pipeline stage — is the project's choice,
-written in an ADR and `docs/runbook.md`; the rules require only that production
-gets what passed staging ("database").
+tool settings — take no branch, unless the edit removes or weakens a check
+(below); product and infrastructure code always does, even when nothing visible
+changes. How a merged change reaches staging and production — a branch, a tag or
+a pipeline stage — is the project's choice, written in an ADR and
+`docs/runbook.md`; the rules require only that production gets what passed
+staging ("database").
 
 **A commit is not done until it is pushed.** `[inherited]` What exists only
 on this machine exists until the first disk failure; pushing is part of the
@@ -168,48 +171,77 @@ check enters CI no later than the checklist stage that names it. Red CI on the
 main branch is fixed before continuing; a capability's outer test may stay red
 on its own branch until its last part ("tests").
 
-**An unreviewed change carries its author's blind spot into the main
-branch.** `[taken on faith]` The author reads what they meant, not what they
-wrote — the reason a plan is not reviewed by its author (above). A change
-that travels by a branch merges after a review by someone who did not write
-it: another person, or a separate model run that gets the diff, the
-author's report (below) and, for a capability, the brief and the plan — and
-none of the conversation. The reviewer answers three questions: does it do
-what was asked (the plan's part with its recorded red failures, or the
-defect with the red failure quoted in the description), where else does
-this shape occur, what does the report say was not run. **Checked by:** the
-host requires one approval on a merge request into the main branch; for one
-person with a model executor,
-the description carries a line `Reviewed-by-run:` with what ran and what
-it found, and CI fails a merge request without it. **Limit:** an edit that
-takes no branch (the next rule) is not reviewed before the push: it uses
-the host's bypass for named people, and the revision lists those pushes —
-one that carried product code is a finding ("documentation").
+**Nobody can say what is running or what has changed since · the project's
+version.** `[taken on faith]` An error in the log that does not lead to a commit
+is investigated in the wrong code. Every release has one number, taken from the
+top entry of `CHANGELOG.md`; CI puts the tag on the commit it builds and writes
+the number and the commit into the artifact, nobody types them in by hand. A
+number that did not pass staging is not used again.
+
+- **The number tells the consumer what to expect:** the first digit — something
+  they rely on is broken, the second — something new, the third — a fix. A
+  product that promises nobody a contract, or deploys on every merge, may use
+  the date and the commit instead; its `CHANGELOG.md` then goes by date, with an
+  entry only for what a user will notice, and CI asks for none.
+- **The entry says what changed for the user** and what to do when upgrading, a
+  manual step or a new setting; it is not a list of commits.
+- **The version is visible** in the start milestone and in every log record
+  ("observability"), and in the answer of the "ready" route, but only to a
+  caller with the deploy's own token: a probe needs the status alone, and a
+  stranger learns which known holes to try.
+- **It is not the version of the contract, the schema or a payload:** each of
+  those has its own ("external contract", "database", `docs/events.md`).
+- **Checked by:** CI does not build a release whose number has no entry, or
+  whose tag already stands on another commit (a repeated run on the same commit
+  goes on); after a deploy the smoke test compares the version that the "ready"
+  route returns with the one that was sent.
+- **Trigger condition:** the first deploy; before it, the commit is enough.
+
+**An unreviewed change carries its author's blind spot into the main branch.**
+`[taken on faith]` The author reads what they meant, not what they wrote — the
+reason a plan is not reviewed by its author (above). A change that travels by a
+branch merges after a review by someone who did not write it: another person, or
+a separate model run that gets the diff, the author's report (below) and, for a
+capability, the brief and the plan — and none of the conversation. The reviewer
+answers three questions: does it do what was asked (the plan's part with its
+recorded red failures, or the defect with the red failure quoted in the
+description), where else does this shape occur, what does the report say was not
+run. **Checked by:** with two people, the host requires one approval on a merge
+request into the main branch and drops it when the diff changes; for one person
+with a model executor, the host requires no approval, and instead CI requires a
+line `Reviewed-by-run:` in the description with the commit reviewed, what ran
+and what it found — a commit that is not the last one fails. **Limit:** an edit
+that takes no branch (the next rule) is not reviewed before the push: it uses
+the host's bypass for named people, and the revision lists those pushes — one
+that carried product code is a finding ("documentation").
 
 **The check is proportionate to the edit's weight.** `[inherited]` An edit
-without executable code — a document, a comment, already-covered configuration
-— needs no test run: an extra run is not caution but noise hiding the signal of
+without executable code — a document, a comment, already-covered configuration —
+needs no test run: an extra run is not caution but noise hiding the signal of
 the needed ones (appendix, item 16). The route is by weight too: an edit with
-nothing to show on staging (rules, CI, tooling) goes straight to the main
-branch, otherwise it gets stuck where nobody looks; CI runs on that push all
-the same, and red is fixed before anything else. Tool traps that give false
-results (escaping, config by line numbers, blind `git add`) are in
-`docs/practices.md` (appendix, item 18).
+nothing to show on staging (rules, CI, tooling) goes straight to the main branch
+— a mixed one, and one that removes or weakens a check, takes a branch —
+otherwise it gets stuck where nobody looks; CI runs on that push all the same,
+and red is fixed before anything else. Tool traps that give false results
+(escaping, config by line numbers, blind `git add`) are in `docs/practices.md`
+(appendix, item 18).
 
 **A review with no findings is either honest or blind — a fake tells which.**
 `[taken on faith]` A review costs time, as a test costs a run: the ritual of
-review burns the same as the ritual of tests. An empty result is ambiguous:
-it got clean — or the reviewer got used to it and skims. Three reviews in a
-row with no findings are the trigger condition: a known defect is planted in
-the next one ("the check is checked by a fake", "tests"); a suite or a gate
-that stays empty three times is treated the same way. Found — the review
-is alive, the frequency can be thinned: clean because it is clean; not found
-— the review has gone blind, the angle is fixed, the review is not
-cancelled. A finding is what changed the plan or the code; a remark for the
-record is the same empty result, only more expensively dressed. Whoever
-plants is not the reviewer: with one person and a model, one plants and the
-other reviews. The defect lives on a branch that is never merged; in a
-revision of the rules it is a rule copied with its check removed.
+review burns the same as the ritual of tests. An empty result is ambiguous: it
+got clean — or the reviewer got used to it and skims. Three reviews of one kind
+in a row with no findings are the trigger condition, counted at the revision
+from the plans, the merge requests and the cold-review log: a known defect is
+planted in the next one ("the check is checked by a fake", "tests"); a suite or
+a gate that stays empty three times is treated the same way. Found — the review
+is alive, the frequency can be thinned: clean because it is clean; not found —
+the review has gone blind, the angle is fixed, the review is not cancelled. For
+this count a finding is what changed the plan or the code; a remark for the
+record is the same empty result, only more expensively dressed. The record of a
+review keeps every reported finding, the rejected ones too. Whoever plants is
+not the reviewer: with one person and a model, one plants and the other reviews.
+The defect lives on a branch that is never merged; in a revision of the rules it
+is a rule copied with its check removed.
 
 **The report names what was checked, not what was inferred.** `[inherited]`
 "The tests passed" and "it works" are different statements; gates that were
@@ -228,6 +260,7 @@ findings regularly turn out defective themselves, and the tests of the edit's
 author inherit its blind spot.
 
 **Every fix has a test that failed.** `[taken on faith]` A fix without a test
-that was red is hope, not a fix.
+that was red is hope, not a fix. **Limit:** this is about behaviour that
+executes; a fix in a document is shown by the document's own check.
 
 ---

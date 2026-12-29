@@ -3,13 +3,13 @@
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
 The rules name a check; this table names the tool that performs it in each
-stack. It holds no rules of its own. **Keep your column and delete the
-others**; a stack that is not here adds a column, not a sentence in nine
-places. An empty cell is a statement, not a gap: no stock tool was found, and
-the check is a review question until someone writes a custom linter rule;
-writing one is not a precondition for starting — except a check that a
-checklist stage names: that one is a script of our own, written by that
-stage.
+stack. It holds no rules of its own. **Keep every column you use, one per
+language of the project, and delete the others**; a stack that is not here adds
+a column, not a sentence in nine places. An empty cell is a statement, not a
+gap: no stock tool was found, and the check is a review question until someone
+writes a custom linter rule; writing one is not a precondition for starting —
+except a check that a checklist stage names: that one is a script of our own,
+written by that stage.
 
 | check (rule, section) | PHP | TypeScript | Python | Rust |
 |---|---|---|---|---|

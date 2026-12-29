@@ -24,21 +24,23 @@ Requirements for any rule here:
 | `[inherited]` | bought with a mistake on a **previous** project, not verified here | you may trust it; checking is worth it |
 | `[taken on faith]` | from general practice, confirmed by nothing of ours | arguing is cheap, changing is easy |
 
-A tag **is promoted only by an event**: `[taken on faith]` or `[inherited]` →
+A tag **is promoted only by an incident**: `[taken on faith]` or `[inherited]` →
 `[verified]` after the incident the rule was needed for, with an entry in
 `docs/findings.md`. **The entry is three lines, the same day:** date, what
 broke, which rule. Essays get written later or never, and "later" here means
-"never": the long form of the entry is the main reason `[verified]` stays
-empty and the whole tagging mechanism becomes decoration. The reverse move
-also happens: a refuted rule is rewritten, not silently deleted.
+"never": the long form of the entry is the main reason `[verified]` stays empty
+and the whole tagging mechanism becomes decoration. The reverse move also
+happens: a refuted rule is rewritten, not silently deleted, and the new wording
+takes the tag its own evidence supports. A tag on a whole section or file covers
+every rule in it; a rule's own tag overrides it.
 
 `docs/findings.md` is the project's dated log, in five sections: the keeper and
 the calendar at the top; incidents (three lines each); deletions (one line);
 revisions (the date, who ran it, the outcome per item); experiments (the format
-is in `docs/measurements.md`). The starter ships without it: it appears with
-the project's first entry, and until a project names its keeper there, the
-keeper is whoever brought the rules into the project; for the starter
-itself, its author.
+is in `docs/measurements.md`). The starter ships without it: a project creates
+it on adoption ("step zero") with the keeper — by default whoever brought the
+rules in — and the first dates of the calendar. The starter's own keeper is its
+author.
 
 **A rule whose damage is no longer possible is deleted.** A refuted rule is
 rewritten — that is about content; this is about the subject: the stack is
@@ -52,32 +54,31 @@ at the end keeps the incidents of the previous project — the source of every
 `[inherited]`.
 
 A new section or rule added without a tag is unfinished work. The document
-linter in CI ("workflow") is our own script, `scripts/lint-rules.py`; it
-walks the root together with `docs/`. It **fails** on a reference of the form
-"(appendix, item N)" to a missing item, on a name in a pointer section that
-has no rule in `docs/`, and on a `[verified]` tag while `docs/findings.md`
-does not exist; a rule paragraph without a tag is a **warning**, because that
-check is a heuristic. In the starter repository the linter itself is checked
-by planted defects; `--stats` prints the counts this document cites about
-itself.
-Only the service sections carry no tags: the whole intro block before section
-0, the checklists, the appendix and the non-compliance table — they hold no
-rules **about code**, only requirements for the document itself. Nor do the
-**pointer sections** (5–7, 9–15, 18) and the "events and jobs" block in the
-"one capability" section: they hold rule names, and the rules with their tags
-are in `docs/`; references like "database" or "workflow" resolve there.
+linter in CI ("workflow") is our own script, `scripts/lint-rules.py`; it walks
+the root together with `docs/`. It **fails** on a reference of the form
+"(appendix, item N)" to a missing item, on a name in a pointer section that has
+no rule in `docs/`, and on a `[verified]` tag while `docs/findings.md` holds no
+dated incident; a rule paragraph without a tag is a **warning**, because that
+check is a heuristic. In the starter repository the linter itself is checked by
+planted defects; `--stats` prints the counts this document cites about itself.
+Only the service sections carry no tags: the whole intro block before section 0,
+the checklists, the appendix, the non-compliance table and the digest
+`docs/verification-without-ritual.md` — they hold no rules **about code**, only
+requirements for the document itself. Nor do the **pointer sections** (5–7,
+9–15, 18) and the "events and jobs" block in the "one capability" section: they
+hold rule names, and the rules with their tags are in `docs/`; references like
+"database" or "workflow" resolve there.
 
 ## How to read this for your stack
 
 The rules name checks; the tools that perform them are in one table,
-`docs/stacks.md` — PHP, TypeScript, Python, Rust. **On first reading keep
-your column and delete the others**; another stack adds a column. In the
-starter repository `scripts/adopt.sh` copies this file into a project as
-`CLAUDE.md`, with `docs/`, the scripts and the skills; the same text
-serves both, and until the table is collapsed it speaks of four stacks.
-Where the text says "build" or "compilation", it means **any check that
-fails the work before merge**: the compiler if there is one; otherwise a
-linter or a test in CI.
+`docs/stacks.md` — PHP, TypeScript, Python, Rust. **Once the stack is chosen,
+keep every column you use and delete the others**; another stack adds a column.
+In the starter repository `scripts/adopt.sh` copies this file into a project as
+`CLAUDE.md`, with `docs/`, the scripts and the skills; the same text serves
+both, and until the table is collapsed it speaks of four stacks. Where the text
+says "build" or "compilation", it means **any check that fails the work before
+merge**: the compiler if there is one; otherwise a linter or a test in CI.
 
 ## What lives here and what does not
 
@@ -92,12 +93,15 @@ only. The section "Where we are not compliant right now" at the end is
 mandatory reading and mandatory to fill in: a document that describes only
 achievements lies.
 
-**Four words mean one thing each.** A *consumer* is whoever calls the
-system from outside: a person through a channel or a program through the
-API. The *Composition Root* is the one place where the object graph is
-assembled. A *milestone* is an event that must be logged ("observability").
-A check is *checked by a fake* when a known-bad input is planted and the
-check must fail on it ("tests").
+**Some words mean one thing each.** An *ADR* is an architecture decision record,
+one file per decision ("documentation"). A *consumer* is whoever calls the
+system from outside: a person through a channel or a program through the API.
+The *Composition Root* is the one place where the object graph is assembled. A
+*milestone* is an event that must be logged ("observability"). The *pass* is the
+one check of access ("model and data"). The *core* is what modules and
+implementations share: policies and the contracts of ports. A check is *checked
+by a fake* when a known-bad input is planted and the check must fail on it
+("tests").
 
 **A number the rules leave open is the project's.** It is written where
 the rule says; where the rule names no place, in the ADR of the capability
@@ -114,16 +118,16 @@ line → capability → user → deploy) · appendix · non-compliance.
 
 ## 0. Language · English by default, i18n
 
-**Everything produced while working is in English.**
-`[taken on faith]`
-Code, names, comments, commits, branches, PRs, log messages, API schemas,
-ADRs, the repository's working documentation (`structure.md`,
-`capabilities.md`, `architecture.md`, `prior-art.md`, `runbook.md`,
-`brief-*.md`, `plan-*.md`, the specification) — English.
-The boundary runs along the artifact, not the author: discussed in another
-language — written down in English, translation is part of the edit. The
-repository is read by tools and by people who were not in the discussion;
-a mixed language gives greps that find half the cases.
+**Everything produced while working is in English.** `[taken on faith]` Code,
+names, comments, commits, branches, PRs, log messages, API schemas, ADRs, the
+repository's working documentation (`structure.md`, `capabilities.md`,
+`architecture.md`, `prior-art.md`, `runbook.md`, `brief-*.md`, `plan-*.md`, the
+specification) — English. The boundary runs along the artifact, not the author:
+discussed in another language — written down in English, translation is part of
+the edit. Outside the rule are translations in language files, quotations of
+evidence and content that appears during operation. The repository is read by
+tools and by people who were not in the discussion; a mixed language gives greps
+that find half the cases.
 
 **Not a single user-visible string in code · i18n.** `[taken on faith]`
 Interface texts come only through a language file and a key:
@@ -136,8 +140,9 @@ Interface texts come only through a language file and a key:
   locale by BCP 47 (`en`, `pt-BR`); keys are hierarchical and identical across
   locales, key order is stable, otherwise translation diffs are unreadable;
 - **translation is data, not code:** no logic, no markup, no concatenation in
-  values; a missing key falls back to the base locale and lands in a report,
-  rather than showing the user the key itself;
+  values; a missing key falls back to the base locale and leaves a `warning` in
+  the log with the locale and the key, rather than showing the user the key
+  itself;
 - assembling phrases from pieces is forbidden — another language has another
   word order; number and gender go through ICU MessageFormat/plurals;
 - date, time, number, currency — formatted by locale;
@@ -166,11 +171,11 @@ Infrastructure does not create domain policies — otherwise one rule ends up in
 three places.
 
 **Every load-bearing node is attached through an interface · Ports & Adapters,
-ACL.** `[inherited]` A load-bearing node is one whose failure stops a
-capability. Database, cache, queue, payment gateway, mail, file storage,
-search, LLM, clock, identifier generator — ports; the concrete
-PostgreSQL/Redis/Stripe — replaceable adapters. It is not only the vendor that
-changes: a major SDK version, a tariff, an "in-memory for tests" mode.
+ACL.** `[inherited]` A load-bearing node is one whose failure stops a product
+feature. Database, cache, queue, payment gateway, mail, file storage, search,
+LLM, clock, identifier generator — ports; the concrete PostgreSQL/Redis/Stripe —
+replaceable adapters. It is not only the vendor that changes: a major SDK
+version, a tariff, an "in-memory for tests" mode.
 
 - **the interface describes our need, not the shape of someone's SDK**;
   foreign types, codes and exceptions stay outside the boundary;
@@ -194,10 +199,11 @@ without us, our quota is shared with them, and access can be shut.
   falls over";
 - **the contract is checked at the source, not at the stub:** the same port
   contract suite ("tests") gets a third run, after the stub and our adapter —
-  against their sandbox or
-  live API, on a schedule rather than on every merge; otherwise the drift is
-  found by users, while our green tests confirm our own fiction about their
-  behaviour;
+  against their sandbox, on a schedule rather than on every merge; without a
+  sandbox, against the live API, but only the operations that leave nothing
+  irreversible behind — a charge or a sent message cannot be cleaned up — and
+  the report names the rest as unverified; otherwise the drift is found by
+  users, while our green tests confirm our own fiction about their behaviour;
 - **their limits become ours:** rate limits are derived from their quota
   ("users"), otherwise the quota runs out for everyone at once; their "too
   often" error is an ordinary use case with a wait, not an outage;
@@ -209,20 +215,22 @@ without us, our quota is shared with them, and access can be shut.
 The sign of a violation: an implementation writes a stub for a method nobody
 will call on it. A "read-only" port is a meaningful thing.
 
-**Safe behaviour is the default, not a manual assembly.** `[inherited]`
-If a protection can be left unwired, one day it will be. The Composition Root
-— the one place where the object graph is assembled — exposes operations,
-not use cases: in this rule an operation is a use case already wrapped in
-its protections, and the bare one is not reachable from outside. The unsafe
-path is inexpressible.
-*Reread at every new USE CASE, not at every new implementation of a mechanism*
-(appendix, item 1).
+**Safe behaviour is the default, not a manual assembly.** `[inherited]` If a
+protection can be left unwired, one day it will be. The Composition Root — the
+one place where the object graph is assembled — exposes operations, not use
+cases: in this rule an operation is a use case already wrapped in its
+protections, and the bare one is not reachable from outside. The unsafe path is
+inexpressible. **Checked by** (`[taken on faith]`): a test calls every exposed
+operation with valid input as an actor without rights, and each answers with the
+refusal of access — a validation error does not count — except those granted to
+`anonymous` by name. *Reread at every new USE CASE, not at every new
+implementation of a mechanism* (appendix, item 1).
 
-**The second of a kind is a test of the frame, not a feature.** `[inherited]`
-A generalisation from one example is not a generalisation. If adding the
-second domain required editing the core, the generalisation failed, and that
-is a **result**, not a failure: the core is reworked now, while there are
-two, and the decision goes in an ADR.
+**The second of a kind is a test of the frame, not a feature.** `[inherited]` A
+generalisation from one example is not a generalisation. If adding the second
+implementation or the second module required editing the core, the
+generalisation failed, and that is a **result**, not a failure: the core is
+reworked now, while there are two, and the decision goes in an ADR.
 
 ---
 
@@ -303,35 +311,34 @@ docs/                decisions, structure, measurements ("documentation")
   CI ("workflow").
 
 **The project is self-contained: everything of it is inside its directory.**
-`[taken on faith]` Cloned, ran one command — it works; deleted the directory
-— no traces on the machine. *In a cloud environment "no traces" refers to the
+`[taken on faith]` Cloned, ran one command — it works; deleted the directory —
+no traces on the machine. *In a cloud environment "no traces" refers to the
 machine, not the provider account: that is covered by the infrastructure
-description ("configuration").*
-Dependencies and tools are local, with a lock file; tool settings live in the
-repository, not in someone's editor; language and DBMS versions are declared
-in a file; paths are relative only; working directories are inside and in
-`.gitignore`. Whatever is spread across the system lives in the head of the
-person who spread it, and CI and the production server must get the same
-thing with no verbal additions.
-*Caveat: this is about what belongs to the repository. Mutable application
-data lives in the database and object storage ("configuration"); the project
-directory on a production machine is read-only.*
+description ("configuration").* Dependencies and tools are local, with a lock
+file; tool settings live in the repository, not in someone's editor; language
+and DBMS versions are declared in a file; paths are relative only; working
+directories are inside and in `.gitignore`. Whatever is spread across the system
+lives in the head of the person who spread it, and CI and the production server
+must get the same thing with no verbal additions. **Checked by:** CI runs the
+README's command in a clean container, up to the health route. *Caveat: this is
+about what belongs to the repository. Mutable application data lives in the
+database and object storage ("configuration"); the project directory on a
+production machine is read-only.*
 
-**Work does not leave the project directory without asking.**
-`[taken on faith]` The rule above is about artifacts; this one is about the
-hand, human or model: builds, drafts, temporary files, caches, run output are
-written inside the directory and into `.gitignore`, not to `/tmp`, the home
-directory or system-wide paths. What is written outside is not deleted with the
-project, is not reproduced for a second executor and is not visible in the
-diff — that is, it keeps living in the head of whoever created it. **Going
-outside is possible, but only explicitly:** a global install, editing
-someone else's config, writing to system directories and any touch of other
-repositories — with the need named and a human's permission **before** the
-action, not a message after; in doubt, ask. Separately: other people's
-uncommitted changes and the contents of `stash` are not yours to move
-(`docs/practices.md`). **Checked by:** a run in a throwaway container with no
-writes outside the working directory; anything that escapes fails instead of
-being written silently.
+**Work does not leave the project directory without asking.** `[taken on faith]`
+The rule above is about artifacts; this one is about the hand, human or model:
+builds, drafts, temporary files, caches, run output are written inside the
+directory and into `.gitignore`, not to `/tmp`, the home directory or
+system-wide paths. What is written outside is not deleted with the project, is
+not reproduced for a second executor and is not visible in the diff — that is,
+it keeps living in the head of whoever created it. **Going outside is possible,
+but only explicitly:** a global install, editing someone else's config, writing
+to system directories and any change to other repositories or reading of private
+ones — with the need named and a human's permission **before** the action, not a
+message after; in doubt, ask. Separately: other people's uncommitted changes and
+the contents of `stash` are not yours to move (`docs/practices.md`). **Checked
+by:** a run in a throwaway container with no writes outside the working
+directory; anything that escapes fails instead of being written silently.
 
 **A module does not reach inside another module.** `[taken on faith]`
 Communication goes through a declared interface or an event; never through
@@ -356,11 +363,11 @@ connections — what was written through one is visible through the other
 right. A schedule is the same kind of state: a cron run is one per all
 instances, fixed by the queue port contract suite (`docs/events.md`).
 
-**Heavy work goes to a background job, reaction to a fact goes through an
-event; the rules for both are in `docs/events.md`.** The consumer's response
-does not wait for mail or an external API; "before" and "during" live in one
-seam of the use case, not in per-method hooks. The names, so it is visible
-what exists:
+**Heavy work goes to a background job, reaction to a fact goes through an event;
+the rules for both are in `docs/events.md`.** The consumer's response does not
+wait for mail or for an external API whose result it does not need; "before" and
+"during" live in one seam of the use case, not in per-method hooks. The names,
+so it is visible what exists:
 
 - All three live in one seam, not in every method
 - "Before" can forbid, "after" cannot
@@ -374,7 +381,7 @@ what exists:
 - One subscriber's failure is not the others' failure
 - Retry limit and dead-letter; a poisoned job does not block the queue
 - The payload carries a version and identifiers, not a snapshot
-- Lease with renewal and a job timeout
+- Expired leases duplicate work and hung jobs exhaust workers
 - Worker shutdown returns the job
 - Interactive work does not wait for bulk work
 
@@ -394,20 +401,22 @@ catches what otherwise only a review would point at — and not always
   is neither, the primitive is more honest: a wrapper without an invariant is
   ceremony instead of protection;
 - **checked by** (`[taken on faith]`): a linter forbids primitives in public
-  `Domain/` signatures; a shared contract suite for values ("tests") — the
-  constructor rejects the invalid, equality by content, immutability. A type
-  that validates almost always is worse than none: people rely on it.
+  `Domain/` signatures, with a pointwise exception for a value inside the limit
+  above; a shared contract suite for values ("tests") — the constructor rejects
+  the invalid, equality by content, immutability. A type that validates almost
+  always is worse than none: people rely on it.
 
 **An entity and a value are equal in different ways, and the mix-up is not
-visible at once.** `[taken on faith]` An entity is equal by identifier and
-lives in time: an order stays itself when every field changes. A value is
-equal by content and immutable: two `Money(100, EUR)` have neither history
-nor any sense in being told apart. Hence the lifecycle: an entity has a
-repository and an identifier, a value has only a constructor. It breaks
-silently: an entity compared by fields gets doubled in a set after a field
-edit; a value compared by reference is not found where it was put.
-**Checked by:** the contract suite ("tests") — entity equality by identifier,
-value equality by content, hash by whatever equality is by.
+visible at once.** `[taken on faith]` An entity is equal by identifier and lives
+in time: an order stays itself when every field changes. A value is equal by
+content and immutable: two `Money(100, EUR)` have neither history nor any sense
+in being told apart. Hence the lifecycle: an entity has an identifier, a value
+has only a constructor. A repository belongs to an *aggregate*: an entity
+together with everything that is changed only through it. It breaks silently: an
+entity compared by fields gets doubled in a set after a field edit; a value
+compared by reference is not found where it was put. **Checked by:** the
+contract suite ("tests") — entity equality by identifier, value equality by
+content, hash by whatever equality is by.
 
 **A shared value lives under a name in one place, not as a literal across the
 code.** `[taken on faith]` The status `"active"` typed in five places is
@@ -416,9 +425,9 @@ silent until production — the same grep that finds half the cases
 ("language"), the same duplicated decision ("one capability"). Where it goes
 depends on the nature of the value:
 
-- **a closed set of variants** (statuses, roles, event kinds) — an enum or a
-  sum type; exhaustiveness of a `switch` over it is checked by the compiler
-  or a linter ("OOP");
+- **a closed set of variants** (statuses, rights, event kinds; roles are data,
+  "users") — an enum or a sum type; exhaustiveness of a `switch` over it is
+  checked by the compiler or a linter ("OOP");
 - **contract literals** (machine error codes, event and queue names, keys,
   headers) — named constants in one place; from then on an error code is as
   stable as a contract ("external contract");
@@ -427,10 +436,9 @@ depends on the nature of the value:
   value frozen in code is bought back with a deploy;
 - **interface strings** — language files ("language").
 
-A value lives next to its owning type (order status in the orders module);
-one shared by modules lives in `Shared/`; foreign constants are taken through
-a declared export, not by importing from someone's internals ("one
-capability").
+A value lives next to its owning type (order status in the orders module), and
+other modules take it through a declared export, not by importing from someone's
+internals ("one capability"); only what no module owns lives in `Shared/`.
 
 - **limit:** a name is needed for the shared and the contractual; a local
   literal with obvious meaning and expected values in tests are not improved
@@ -464,29 +472,33 @@ single-user mode ("users").
 
 **A pass: one entry check instead of copies per use case.** `[inherited]`
 `AccessGuard` (hereafter the **pass**) collects access right, ownership, role
-("users") and fitness — the resource is in a state that allows the action —
-into **one type**, and the resource descriptor, the object a use case needs
-in order to touch the resource, is obtained ONLY through it. Not "the rule
-moved to a function", but a rule that **cannot be skipped anywhere**. The
-most expensive inherited lesson: checks copied into three use cases mean
-that "fix it" is fixing one copy of three (appendix, item 3).
-A job, a scheduled run or a subscriber has no logged-in user: it presents
-the rights of the user it acts for, whose identifier travels in the
-payload, or of a named system actor with its own narrow role. A caller
-who has not logged in — login, registration, a public read — is the actor
-`anonymous`, with the rights given to it by name, none by default. There is
-no call without an actor.
-*As a noun for access, "the pass" means only this; a "deletion pass" or a
-"revision pass" is an ordinary pass over the text.*
+("users") and fitness — the resource is in a state that allows the action — into
+**one type**, and the resource descriptor, the object a use case needs in order
+to touch the resource, is obtained ONLY through it. The pass answers in two
+stages: access — right, ownership, role — then fitness, and only a fresh run
+that has passed both gets the descriptor; a repeat of a completed run is shown
+its earlier result after the first (`docs/events.md`, `[taken on faith]`). Not
+"the rule moved to a function", but a rule that **cannot be skipped anywhere**.
+The most expensive inherited lesson: checks copied into three use cases mean
+that "fix it" is fixing one copy of three (appendix, item 3). A job, a scheduled
+run or a subscriber has no logged-in user: it presents the rights of the user it
+acts for, whose identifier travels in the payload, or of a named system actor
+with its own narrow role. A caller who has not logged in — login, registration,
+a public read — is the actor `anonymous`, with the rights given to it by name,
+none by default. There is no call without an actor. *As a noun for access, "the
+pass" means only this; a "deletion pass" or a "revision pass" is an ordinary
+pass over the text.*
 
 **What is shared must be the list of mandatory checks, not just the types.**
-`[inherited]` A new domain that inherited the types but not the list of
-checks will repeat all the mistakes of the first — one per layer. The list
-is the pass's contract suite ("tests"), one per system: access right,
-ownership, role, fitness, and "not yours" answered like "no such thing"
-("security"). **Checked by** (`[taken on faith]`): the suite runs over
-every resource type registered with the pass, so a new one is tested
-without anyone remembering to add it.
+`[inherited]` A new module that inherited the types but not the list of checks
+will repeat all the mistakes of the first — one per layer. The list is the
+pass's contract suite ("tests"), one per system: access right, ownership, role,
+fitness, and "not yours" answered like "no such thing" ("security"); and, on one
+command that cannot be done twice, such as a payment: a repeat of the completed
+run (the earlier result), a new attempt (refused by fitness), a repeat after the
+right was revoked (refused by access). **Checked by** (`[taken on faith]`): the
+suite runs over every resource type registered with the pass, so a new one is
+tested without anyone remembering to add it.
 
 **Data crosses a boundary as a DTO, not as an array.** `[taken on faith]`
 An array, "raw" JSON or an anonymous structure wandering between layers is a
@@ -520,8 +532,9 @@ the author knows the set of fields. Every boundary has its own type:
   not a string for a human: the presenter assembles the string from the code
   ("output") and localises it ("language");
 - **business rules are not format validation.** "Date not in the past" is
-  validation; "this slot is already taken" is a domain decision, and its place
-  is in the domain, not in an annotation.
+  validation, and a job that runs later asks it again as a condition of its own;
+  "this slot is already taken" is a domain decision, and its place is in the
+  domain, not in an annotation.
 
 **Two names for one thing become two things in the code · Ubiquitous
 Language.** `[inherited]` A term in code, in a
@@ -532,42 +545,53 @@ model is wrong.
 
 ## 4. Transactions · Unit of Work
 
-**A change consists of all its parts or of none.** `[inherited]`
-One consumer operation, one transaction; commit at the end of the use case
-and nowhere else. The Unit of Work is our own port, not a library type: a
-rule that can be bypassed will be bypassed.
+**A change consists of all its parts or of none.** `[inherited]` One consumer
+operation, one transaction, shared by every module it touches; commit at the end
+of the use case and nowhere else (one exception, `[taken on faith]`: the start
+of an operation that cannot be undone is committed before its call,
+`docs/events.md`). The Unit of Work is our own port, not a library type: a rule
+that can be bypassed will be bypassed.
 
 **An external system without rollback is a separate conversation.**
 `[inherited]` When a shared commit is physically impossible (an external
 API, the file system) and the response needs the call's result — a call the
 response can do without goes to a job after commit (`docs/events.md`):
 
-1. the order is **external first, then the database transaction**: the call
-   is made **before it is opened**, not inside — otherwise "no network calls
-   inside a transaction" ("database") is violated and someone else's timeout
-   holds our locks. A cut leaves an external record without a row, and that
-   is cured by reconciliation — and the reconciliation appears together with
-   the first such use case, as code with a test for a cut between steps, not
-   as an intention; the reverse order leaves a mismatch nothing can detect;
+1. the order is **external first, then the database transaction**: the call is
+   made **before it is opened**, not inside — otherwise "no network calls inside
+   a transaction" ("database") is violated and someone else's timeout holds our
+   locks. A cut leaves an external record without a row, and that is cured by
+   reconciliation — and the reconciliation appears together with the first such
+   use case, as code with a test for a cut between steps, not as an intention;
+   the reverse order leaves a mismatch nothing can detect. Once the call has
+   succeeded, the transaction is retried without it, and if it still fails, that
+   is a cut (item 3 below). **This order is for effects that can be undone**
+   (`[taken on faith]`): a charge or a shipment goes through a job, "the
+   external step" in `docs/events.md`;
 2. **write the new first, then remove the old**: a cut leaves duplicates —
    they are visible and get fixed; emptiness is not visible;
 3. **a multi-step use case reports which step it was cut at.** An ordinary
-   failure ("the state did not change") and a cut ("the old is already
-   deleted") are **two different response codes**, otherwise people will be
-   sent to fix the untouched (appendix, item 4).
+   failure ("the state did not change") and a cut ("the new is written, the old
+   is still there") are **two different response codes**, otherwise people will
+   be sent to fix the untouched (appendix, item 4).
 
 **A part of the change handed to the caller on their word of honour is the
 same violation.** `[inherited]` "Now you must save X" gets committed by
 half on the day one of the sides goes down.
 
-**A retry must not double · idempotency.** `[taken on faith]`
-Everything that can arrive twice — a client retry, a queue delivery, a job
-restart — carries an idempotency key; the retry returns the previous result
-instead of doing it a second time.
-*A related but different trouble — concurrent calls by one owner — was paid
-for live and is closed by the per-user queue ("users"). Idempotency does not
-replace it: a race and a retry are different troubles, and protection from
-one reads as protection from both exactly until the first failure.*
+**A retry must not double · idempotency.** `[taken on faith]` Everything that
+can arrive twice — a client retry, a queue delivery, a job restart — carries an
+idempotency key; the retry returns the previous result instead of doing it a
+second time. The key belongs to one caller and one command; the same key with a
+different input is refused. It is looked up before any external call
+(`docs/events.md`) and stored with the result, under a unique constraint, in the
+use case's own transaction. It is kept longer than the longest automatic retry,
+and for as long as a job that carries it is still in the queue or the
+dead-letter; a reissue by hand after that is checked by a person first. *A
+related but different trouble — concurrent calls by one owner — was paid for
+live and is closed by the per-user queue ("users"). Idempotency does not replace
+it: a race and a retry are different troubles, and protection from one reads as
+protection from both exactly until the first failure.*
 
 ---
 
@@ -715,7 +739,7 @@ visible what exists:
 - Configuration is validated at startup
 - The default is safe
 - A capability is born with a switch, otherwise turning it off costs a deploy
-- One build, many environments
+- Rebuilding ships untested bytes · one build, many environments
 - Infrastructure is brought up by code, not by hand in a console
 - The target machine is declared in numbers, and the check runs on it
 
@@ -781,12 +805,14 @@ what exists:
 
 - Code does not start until the brief is done
 - The design is drawn before the plan if the capability spans more than one
-  module
+  module or adds a load-bearing node
 - The plan is written before the code and reviewed from three angles, not
   three times
 - A branch lives briefly; a commit does one thing
 - A commit is not done until it is pushed
 - Green CI is the condition for merging
+- Nobody can say what is running or what has changed since · the project's
+  version
 - An unreviewed change carries its author's blind spot into the main branch
 - The check is proportionate to the edit's weight
 - A review with no findings is either honest or blind — a fake tells which
@@ -800,12 +826,12 @@ what exists:
 ## 16. Documentation
 
 **A contract does not count as changed until the document is changed.**
-`[taken on faith]` A route, a field, a response code, a limit are not done
-until the specification describes them exactly. Held by a check: a test
-compares the declared routes with the specification **in both directions**, a
-route past the document fails the build, and the check itself is checked by
-a fake. A document a day behind lies for a whole day — long enough for
-someone to write a client against it.
+`[taken on faith]` A route, a field, a response code, a limit are not done until
+the specification describes them exactly. Held by a check: a test compares
+routes, fields with their types and requiredness, response codes and limits with
+the specification **in both directions**, a difference fails the build, and the
+check itself is checked by a fake. A document a day behind lies for a whole day
+— long enough for someone to write a client against it.
 
 **Every document has one job, visible from its name.** `[inherited]` — the
 principle; `[taken on faith]` — the contents of the table. The rules ship
@@ -822,9 +848,10 @@ project's own and appear when their "grows with" event first happens.
 | `docs/adr/NNNN-*.md` | why we decided so | every decision |
 | `docs/prior-art.md` | what already exists in the open; what we looked at and why we did not take it | before a new capability |
 | API specification | the external contract ("external contract") | a contract change |
+| `CHANGELOG.md` | what changed for the user, by version ("workflow") | every release |
 | `docs/findings.md` | what happened **in this project**, by date: keeper and calendar, incidents, deletions, revisions, experiments | every such event |
-| `docs/brief-*.md` | what exactly we are building and what we do not know yet ("workflow") | before every capability |
-| `docs/plan-*.md` | in what order we build and when a part is closed ("workflow") | before every capability |
+| `docs/brief-*.md` | what exactly we are building and what we do not know yet ("workflow") | when "workflow" asks for one |
+| `docs/plan-*.md` | in what order we build and when a part is closed ("workflow") | when "workflow" asks for one |
 | `docs/cold-review.md` | how to run a cold review ("documentation") | a procedure edit |
 | `docs/cold-review-handoff.md` | the text handed to the cold reader | a procedure edit |
 | `docs/cold-review-log.md` | what the cold reviews found ("documentation") | every review |
@@ -844,7 +871,7 @@ project's own and appear when their "grows with" event first happens.
 | `docs/practices.md` | the executor's working practices: probes, tools, reports | every paid-for lesson |
 | `docs/verification-without-ritual.md` | a one-page digest of the verification rules ("tests", "workflow", `docs/practices.md`), to hand out on its own | an edit of those rules |
 | `docs/debt.md` | what was deferred deliberately: price and trigger condition ("debt") | every deferred decision |
-| `docs/runbook.md` | what to do when it breaks | every outage |
+| `docs/runbook.md` | what to do when it breaks | the first deploy, then every outage |
 | `docs/measurements.md` | how to run an experiment on the environment's behaviour ("measurements") | a new kind of experiment |
 
 **Clarity is checked by a reader without history, not by rereading.**
@@ -865,8 +892,9 @@ links to it.
 consequences. What is refuted is marked, not deleted — together with a note
 on what was wrong with the experiment.
 
-**The README answers three questions.** `[taken on faith]` How to bring it
-up, how to run the tests, where to look next.
+**A new checkout cannot be started or tested · the README.** `[taken on faith]`
+It answers three questions: how to bring it up, how to run the tests, where to
+look next. **Checked by:** CI runs its first two answers ("one capability").
 
 **The document has a calendar revision, and it has a name on it.**
 `[taken on faith]` Every other mechanism here fires on an event — an outage,
@@ -894,8 +922,8 @@ The pass goes by a list, not by "rereading":
 1. **tags:** what became `[verified]` since last time; what has stayed
    `[taken on faith]` for the third revision in a row (each entry names the
    rules it examined here; the count is read from the entries) — give it a
-   check, or
-   delete it if nobody can name the damage any more;
+   check, or delete it if nobody can name the damage any more; one that has both
+   stays, on faith;
 2. **the non-compliance table and `docs/debt.md`:** have the conditions
    fired; are there known violations not recorded there — direct pushes
    that carried product code among them ("workflow"); rows without a price
@@ -917,8 +945,8 @@ The pass goes by a list, not by "rereading":
 
 **The road runs both ways:** an explanation longer than the rule goes to
 `docs/`; a conclusion from `docs/findings.md` that cost time rises into the
-rules as a line and changes the tag to `[verified]` — otherwise it will be
-discovered again in a year.
+rules as a line — otherwise it will be discovered again in a year. The tag
+becomes `[verified]` only if the entry is an incident (header).
 
 ---
 
@@ -959,8 +987,10 @@ types and the DBMS container are only named for a concrete stack.
       the source on the day of choice ("DRY, YAGNI and ready-made solutions")
 - [ ] `docs/adr/0001-*.md`: stack, versions, date of the check
       ("documentation")
-- [ ] `docs/stacks.md` collapsed to your column ("how to read this for your
-      stack")
+- [ ] `docs/stacks.md` collapsed to the columns you use ("how to read this for
+      your stack")
+- [ ] `docs/findings.md` created: the keeper by name, the first dates of the
+      calendar ("documentation")
 
 **Before the first line** — six items, half a day; without them the code is
 born wrong, everything else waits:
@@ -999,7 +1029,6 @@ the first route — and a rule's own earlier trigger wins:
 - [ ] the pass is the only way to a resource ("model and data")
 - [ ] base locale `en`; linter on strings in the interface ("language")
 - [ ] "alive" and "ready" are separate routes ("observability")
-- [ ] the keeper of the rules is named, by name, at the top of `docs/findings.md` ("documentation")
 - [ ] `scripts/lint-rules.py` runs in CI: links intact, tags present ("origin tags")
 
 **Before the first deploy** — without this nothing can be shown outside:
@@ -1009,8 +1038,9 @@ the first route — and a rule's own earlier trigger wins:
 - [ ] if there is background work — queue and events: the full port contract
       suite, the event catalogue in CI ("one capability")
 - [ ] API specification and its check by a test ("documentation")
+- [ ] the project's version: a tag set by CI, an entry in `CHANGELOG.md`, the number in the log and on the "ready" route ("workflow")
 - [ ] backup + verified restore ("database")
-- [ ] deploy rollback verified, from the second deploy on: the previous version works on the current schema ("database")
+- [ ] deploy rollback verified, from the second deploy on: the previous version reads and writes on the current schema ("database")
 
 ---
 
@@ -1085,11 +1115,10 @@ entry moves to `docs/findings.md` and the rule's tag changes.
 
 | rule | state | price | trigger condition |
 |---|---|---|---|
-| "language" | this edition was produced by translation on 2026-12-28 and has not been cold-reviewed: wording that was argued over was carried across by one translator | a rule whose wording reads differently from the one the team argued about gets applied differently | the first cold review of this edition (`docs/cold-review.md`) → findings are fixed here; no second-language edition is kept |
 | "origin tags" | the appendix is "the source of every `[inherited]`", but only 16 of the 54 rule paragraphs with that tag carry a link to their item (`scripts/lint-rules.py --stats`) | in an argument about the others there is nothing to reread but memory | first argument about a rule without a link → a link to an appendix item or a downgrade to `[taken on faith]` |
-| requirement 1 (header) | at least 13 rule names state a principle or a label, not damage (a reader found more: review #4 in `docs/cold-review-log.md`): "Tell, Don't Ask", "Composition over inheritance", "Polymorphism over branching on type", "Immutability by default", "Decisions go in ADRs", "The README answers three questions", "Least privilege", "Parameterised queries only", "Limits are declared", "One build, many environments", "The default is safe", "Lease with renewal and a job timeout", "One identity, many channels" | the name does not say what breaks; the reader has to open the rule to learn why it exists | the next edit of such a rule for any reason → it is renamed by its damage, the pointer name with it |
-| requirement 2 (header) | 158 tagged rule paragraphs, 52 explicit "checked by" markers (`scripts/lint-rules.py --stats`, 2026-12-29); review #4 in `docs/cold-review-log.md` names 16 rules with no check at all; part of the rest name a check inside the text (CI, linters, tests), the others rest on review and memory — while "a rule that rests on memory does not hold". The checks named are obligations on a project's code: the starter ships only the document linter | review catches it while the team is small and remembers; as the file grows it catches less and less | first violation of a rule without a check that reaches production → the rule gets a check or leaves the root. **Before every rule addition — the question: what do we delete in exchange** |
-| gates against shipping | the process optimises for correctness while a project dies of not shipping | zero today: there have been no releases yet | **six weeks without an external release**, counted from the last one or, while there has been none, from the first commit of code → the process is cut, not the product: the keeper proposes, the owner of the product decides; what is cut is the process around the code — the rounds of the brief, the three angles of the plan review, mutation at the closing of a part — down to what CI enforces by itself; the rules about the product (security, data, transactions) are not touched; a record of the cut goes here too |
+| requirement 1 (header) | at least 10 rule names state a principle or a label, not damage: "Tell, Don't Ask", "Composition over inheritance", "Polymorphism over branching on type", "Immutability by default", "Decisions go in ADRs", "Least privilege", "Parameterised queries only", "Limits are declared", "The default is safe", "One identity, many channels" | the name does not say what breaks; the reader has to open the rule to learn why it exists | the next edit of such a rule for any reason → it is renamed by its damage, the pointer name with it |
+| requirement 2 (header) | 162 tagged rule paragraphs, 62 explicit "checked by" markers (`scripts/lint-rules.py --stats`, 2026-12-29); part of the rest name a check inside the text (CI, linters, tests), the others rest on review and memory — while "a rule that rests on memory does not hold". The checks named are obligations on a project's code: the starter ships only the document linter | review catches it while the team is small and remembers; as the file grows it catches less and less | first violation of a rule without a check that reaches production → the rule gets a check or leaves the root. **Before every rule addition — the question: what do we delete in exchange** |
+| gates against shipping | the process optimises for correctness while a project dies of not shipping | zero today: there have been no releases yet | **six weeks without an external release** — a change that someone outside the team can use, an invited pilot included; not staging, not a feature switched off, not documents — counted from the last one or, while there has been none, from the first commit of code → the process is cut, not the product: the keeper proposes, the owner of the product decides; what is cut is the process around the code — the rounds of the brief, the three angles of the plan review, mutation at the closing of a part — down to what CI enforces by itself; a gate leaves CI by an edit that takes a branch and a review ("workflow"), never by a bypass; the rules about the product (security, data, transactions) are not touched; a record of the cut goes here too |
 
 A rule moves here when it is **knowingly** not met and that is accepted for
 now — not when someone intends to fix it. A row without a price and a trigger
