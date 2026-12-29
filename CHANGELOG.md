@@ -4,6 +4,13 @@ The version is in `README.md`. A change to what a rule requires raises the
 second number; fixes that leave the requirements as they were raise the
 third.
 
+## 0.3.2 · 29 December 2026
+
+- `cold-review.sh`: `COLD_REVIEW_PACKAGE=out/` writes the package as a
+  folder, with the reader text as `README.md`, to publish as a branch and
+  hand to a reader as a link. The `cold-review` branch of this repository
+  is such a package; it holds no review history.
+
 ## 0.3.1 · 29 December 2026
 
 - `cold-review.sh`: with `COLD_REVIEW_PACKAGE=out.md` it writes the reader

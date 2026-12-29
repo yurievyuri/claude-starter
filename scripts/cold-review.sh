@@ -11,6 +11,9 @@
 #   COLD_REVIEW_PACKAGE=out.md scripts/cold-review.sh full
 #       # no run: write the reader text and the package to out.md, to hand
 #       # to a reader this script cannot start (a person, another model)
+#   COLD_REVIEW_PACKAGE=out/ scripts/cold-review.sh full
+#       # the same as a folder: the reader text as README.md, the files
+#       # at their paths — to publish as a branch and hand over a link
 #
 # Output goes to stdout and docs/cold-review-runs/. A human curates findings
 # into docs/cold-review-log.md; the fix/reject verdict is never automated.
@@ -82,7 +85,27 @@ for f in "${FILES[@]}"; do
   fi
 done
 
-if [[ -n "${COLD_REVIEW_PACKAGE:-}" ]]; then
+if [[ "${COLD_REVIEW_PACKAGE:-}" == */ ]]; then
+  DIR="${COLD_REVIEW_PACKAGE%/}"
+  [[ -z "$(ls -A "$DIR" 2>/dev/null)" ]] || { echo "$DIR is not empty" >&2; exit 1; }
+  mkdir -p "$DIR"
+  for f in "${FILES[@]}"; do
+    [[ -f "$f" ]] || continue
+    mkdir -p "$DIR/$(dirname "$f")"; cp "$f" "$DIR/$f"
+  done
+  {
+    echo "# Instructions for the reader"
+    echo
+    echo "The attached files are every other file in this folder, ${#FILES[@]}"
+    echo "in all: \`$ROOT\` and \`docs/\`. Read each of them in full before"
+    echo "you answer. Do not look outside this folder: no other branch, no"
+    echo "history, no web search."
+    printf '%s\n' "$PROMPT"
+  } > "$DIR/README.md"
+  echo "package written: $DIR/ (${#FILES[@]} files and README.md) — the answer" \
+       "goes to $RUNS/ by hand, then into docs/cold-review-log.md" >&2
+  exit 0
+elif [[ -n "${COLD_REVIEW_PACKAGE:-}" ]]; then
   printf '%s' "$PROMPT$PKG" > "$COLD_REVIEW_PACKAGE"
   echo "package written: $COLD_REVIEW_PACKAGE (${#FILES[@]} files) — the" \
        "answer goes to $RUNS/ by hand, then into docs/cold-review-log.md" >&2

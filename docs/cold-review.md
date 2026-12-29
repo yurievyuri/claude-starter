@@ -63,8 +63,11 @@ property of the process boundary, and an empty directory keeps the
 project's own instruction files out of it; the text for the reader comes
 from the handoff file. For a reader the script cannot start — a person, a
 model of another vendor — `COLD_REVIEW_PACKAGE=out.md scripts/cold-review.sh
-full` writes the same text and package to one file and runs nothing; the
-answer is saved to `docs/cold-review-runs/` by hand.
+full` writes the same text and package to one file and runs nothing; with
+a path that ends in `/` it writes a folder instead — the reader text as
+`README.md` and the files at their paths — to publish as a branch of its
+own and hand over as a link. The answer is saved to
+`docs/cold-review-runs/` by hand.
 
 Two modes, and they measure different things:
 
