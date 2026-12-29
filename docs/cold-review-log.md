@@ -189,3 +189,29 @@ without subscribers against "a catalogue of noise" (item 2); "staging" as
 an environment, with the branch named as a branch (item 6). **15 findings
 remain open**: review #2, items 4–8 and 10; this review, items 3–5 and
 7–12.
+
+Decided on 2026-12-29, 15 — the author handed the decisions to the
+assistant that maintains the rules, so each is a proposal in force until
+the author changes it, and every number among them is `[taken on faith]`.
+Review #2: item 4 — the red failure is kept in the plan file per closed
+part, or quoted in the merge request for a defect fix; item 5 — the first
+edit of a capability is a new product-feature line in
+`docs/capabilities.md`; item 6 — two names renamed, the other 13 recorded
+as the "requirement 1" row of the non-compliance table; item 7 — one
+capability, ten working days; item 8 — a new rule on code review in
+"workflow"; item 10 — default intervals, and the start of the six weeks.
+This review: item 3 — a line format for product features in the registry;
+item 4 — a user by default, an organisation by the brief; item 5 —
+"consumer" defined once, four other uses reworded; item 7 — the list is the
+pass's contract suite; item 8 — the per-user queue became a rule of its
+own in "users"; item 9 — any known vulnerability fails by default; the
+inheritance cap is set once in the linter; item 10 — three places added to
+the tree; item 11 — five named sections; item 12 — one list in "workflow".
+**No findings are open.**
+
+These decisions were then read by a separate model run that got the diff
+and the rules and none of this history — not a cold review by the
+procedure, a review of a change. Three rounds: 20, 11 and 8 findings, each
+answered by an edit; most were about the new review rule and the per-user
+queue. The edits that answered the third round have not been read by
+anyone. The next cold review starts from all of them.

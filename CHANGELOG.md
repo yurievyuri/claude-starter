@@ -4,6 +4,49 @@ The version is in `README.md`. A change to what a rule requires raises the
 second number; fixes that leave the requirements as they were raise the
 third.
 
+## 0.2.0 · 29 December 2026
+
+The 15 review findings that were left for the author are decided: 14 by an
+edit, one by a row in the table of rules that are knowingly not met. Every
+new number below is `[taken on faith]`: change it when it does not fit.
+The decisions were read three times by a separate model run that saw only
+the diff and the rules; it found 20, 11 and 8 defects, all answered by
+edits. The edits of the last round have not been read by anyone.
+
+- New rule, "workflow": a change that travels by a branch merges after a
+  review by someone who did not write it — another person, or a separate
+  model run without the conversation.
+- New rule, "users": the per-user queue is a rule of its own, with a key
+  (user and command), a path for jobs and a path for requests. The
+  dialogue rules are marked as conditional.
+- A branch is one capability and at most ten working days; documents and
+  the project's own tooling take no branch, product and infrastructure
+  code always does.
+- The red test is kept in the plan file per closed part, or quoted in the
+  merge request for a defect fix; a separate red commit is not required.
+- CI recognises the first edit of a capability by a new product-feature
+  line in `docs/capabilities.md`; a module folder without a line fails.
+- The owner in multi-tenancy is a user by default, an organisation when the
+  brief says so; decided in an ADR before the first migration.
+- The list of mandatory checks is the pass's contract suite, run over every
+  resource type registered with the pass.
+- Dependency scan: any known vulnerability fails by default; exceptions
+  carry a reason and a date, and the revision removes the expired ones.
+- The inheritance cap is a number set once in the linter's configuration.
+- Default intervals for the keeper's calendar; the six weeks without a
+  release count from the last one, or from the first commit of code.
+- The plan's contents are one list; `docs/findings.md` has five named
+  sections; the project tree has places for the Composition Root, contract
+  suites and acceptance tests; the capability registry has a line format
+  for product features.
+- "Consumer" has one meaning; four other uses were reworded.
+- "Infrastructure is brought up by code" applies to any deployed project,
+  not only a cloud one.
+- Two rules renamed by their damage: the capability registry and the
+  ubiquitous language. Known and not met: 13 more rule names state a
+  principle, not damage (new row in the non-compliance table).
+- The root is 1157 lines of 1200; nothing left it in exchange.
+
 ## 0.1.2 · 28 December 2026
 
 - Linter: a ticked checklist item no longer fails on width; ADRs in

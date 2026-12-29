@@ -37,7 +37,8 @@ root differ, the root wins.
    keep that sentence. Then search for the rule's name and remove what
    pointed at it: the root's pointer lists, rows in `docs/stacks.md`,
    checklist and calendar items, mentions in other rules and in the
-   skills. The linter catches a leftover name in a pointer list and
+   skills. A question of the brief stays even when its rule goes: it is
+   how the need is noticed again. The linter catches a leftover name in a pointer list and
    nothing else from this list. A kept sentence moves to the nearest rule
    that stays. Record each deletion as one
    line in `docs/findings.md`, with the condition that brings it back.

@@ -89,7 +89,7 @@ set of states ("model and data", enum) raises an event, and only that does.
 **Checked by:** a test compares the set of the aggregate's transitions with
 the set of its events — a transition without an event fails, an event without
 a transition fails. **Limit:** a field change without a state change is not
-an event until there is a consumer; technical facts (a retry, a cache miss)
+an event until there is a subscriber; technical facts (a retry, a cache miss)
 go to the log ("observability"), not to an event.
 
 **Events and jobs leave after commit, by one path.** `[taken on faith]`
@@ -120,12 +120,12 @@ the registry.** `[taken on faith]` A subscription found only by reading all the
 modules is hidden coupling: deleting an event is frightening because nobody
 knows who depends on it. A hand-written event catalogue falls behind the
 registry within two weeks, and a developer who trusts it subscribes to an event
-that does not exist. So the registry lives in each module's bootstrap: events,
-subscribers and **what each subscriber publishes** (`emits:`); after bootstrap
-the registry is frozen. The `events:list` command prints the graph by module
-and writes `docs/events-catalog.md`: name, version, payload fields, who
-publishes (module, use case), who subscribes, lane. **Checked by:** a
-subscription after the freeze fails; a subscriber publishing an undeclared
+that does not exist. So the registry is filled in bootstrap, a block per
+module: events, subscribers and **what each subscriber publishes** (`emits:`);
+after bootstrap the registry is frozen. The `events:list` command prints the
+graph by module and writes `docs/events-catalog.md`: name, version, payload
+fields, who publishes (module, use case), who subscribes, lane. **Checked by:**
+a subscription after the freeze fails; a subscriber publishing an undeclared
 event fails in a test; CI compares the generated catalogue with the committed
 one — a mismatch is red. **Limit:** the catalogue is the contract, not the
 meaning; "why this event" lives in an ADR or a brief. The brief's questions do
@@ -160,7 +160,7 @@ empty.
 ## Jobs
 
 Handler idempotency is the rule "a retry must not double" ("transactions");
-the per-owner queue is "users" and appendix, item 9; queue metrics are
+the per-user queue is "users" and appendix, item 9; queue metrics are
 "observability". They are not repeated here but enter the contract suite
 below.
 
@@ -248,7 +248,8 @@ through it. The items are the rules above, collected into a list:
 9. two schedulers → one scheduled run;
 10. a payload of the previous version → handled; two versions back →
     dead-letter;
-11. two jobs of one owner → in order, not in parallel ("users", appendix,
+11. two jobs of one command for one user → in order, not in parallel; other
+    jobs do not wait for them ("users", appendix,
     item 9).
 
 The in-memory adapter does not pass 3, 8 and 9 — they are about processes.
@@ -272,7 +273,8 @@ real one never.
   module. That is not the "catalogue of noise": the set is closed by the
   enum and held by the test, so it cannot grow by habit;
 - **a broker outside the database** — not before the in-database queue hits
-  a measured limit ("measurements") or a consumer outside the database
+  a measured limit ("measurements") or a reader with no access to our
+  database — another system or service —
   appears; the choice is an ADR by stack, not here;
 - **a saga / process manager** — from the first use case that waits for
   events from two modules and must roll back the first on the second's

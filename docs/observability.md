@@ -14,7 +14,7 @@ Logging, notifications, metrics, `correlation_id` are the foundation, not a
 decoration of the finished thing: a tool that does not exist when the code
 is written will not be in that code. Metrics, like the log, have
 **one entry point — a port** (`[taken on faith]`, the same linter); the
-first consumers are the queue metrics ("one capability"), so the port is
+first users of the port are the queue metrics ("one capability"), so the port is
 set up with the first metric, not with the dashboard.
 
 **Logging goes through the standard interface.** `[inherited]` Code depends on

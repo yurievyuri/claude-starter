@@ -62,8 +62,14 @@ breach report or on the day an upgrade is no longer possible without a
 rewrite. Therefore:
 
 - **a known vulnerability fails the build** ("workflow"): dependency scanning
-  is a CI step like the linter, with the threshold set in advance, otherwise
-  red becomes background;
+  is a CI step like the linter, with the threshold set in advance,
+  otherwise red becomes background. By default any known vulnerability
+  fails; a project whose tool reports severity may start at high and
+  critical and says so in an ADR. An exception is pointwise and written
+  where the build reads it — the tool's ignore list or, where the tool has
+  none, a list in the repository that the CI step filters by — with the
+  reason and a date; the revision removes the ones past their date
+  ("documentation");
 - **updates flow, not one-off heroics:** minor ones on a schedule and in
   batches, major ones as a task with its own brief; a year's accumulated
   update becomes a project nobody starts;

@@ -32,6 +32,11 @@ broke, which rule. Essays get written later or never, and "later" here means
 empty and the whole tagging mechanism becomes decoration. The reverse move
 also happens: a refuted rule is rewritten, not silently deleted.
 
+`docs/findings.md` is the project's dated log, in five sections: the keeper and
+the calendar at the top; incidents (three lines each); deletions (one line);
+revisions (the date, who ran it, the outcome per item); experiments (the format
+is in `docs/measurements.md`).
+
 **A rule whose damage is no longer possible is deleted.** A refuted rule is
 rewritten — that is about content; this is about the subject: the stack is
 gone, the subsystem disappeared, the class of errors fell away. Deletion comes
@@ -224,21 +229,24 @@ the mechanism; the mechanism can be left unwired ("architecture").
 **The check is automatic:** a direct SDK call bypassing our own entry point is
 forbidden by a linter, like printing past the logger ("observability").
 
-**Capability registry** `[taken on faith]` — `docs/capabilities.md`:
-capability → port → implementation → wiring point. It is read **before**
-writing new code; added a capability — added a line.
+**A capability nobody can find gets written twice · the capability
+registry.** `[taken on faith]` It is `docs/capabilities.md`:
+capability → port → implementation → wiring point; a product feature has
+its line too: feature → module → entry use cases → switch. It is read
+**before** writing new code; added a capability — added a line.
 
 **A document describing code is checked against the code or deleted.**
-`[taken on faith]` A stale registry is worse than a missing one: a missing
-one makes you look at the code, a stale one gets believed. Discipline does
-not work here — `structure.md` lies from the day someone creates a folder. So
-every such document has a verification script in CI: `structure.md` against
-the directory tree, `capabilities.md` against the declared ports and wiring
-points; a mismatch fails the build. A document nobody wrote a check for is
-deleted from `docs/`, not kept "until someone gets to it". **Limit:** this is
-for documents that mirror the code one to one — the structure, the registry,
-the event catalogue, the API specification; `architecture.md` and ADRs record
-intent and are reviewed, not diffed.
+`[taken on faith]` A stale registry is worse than a missing one: a missing one
+makes you look at the code, a stale one gets believed. Discipline does not work
+here — `structure.md` lies from the day someone creates a folder. So every such
+document has a verification script in CI: `structure.md` against the directory
+tree, `capabilities.md` against the declared ports and wiring points, and a
+product feature's line against its module folder and its switch; a mismatch
+fails the build, a module folder without a line too. A document nobody wrote a
+check for is deleted from `docs/`, not kept "until someone gets to it".
+**Limit:** this is for documents that mirror the code one to one — the
+structure, the registry, the event catalogue, the API specification;
+`architecture.md` and ADRs record intent and are reviewed, not diffed.
 
 **A module is a vertical feature, not a layer.** `[taken on faith]`
 `Orders/`, `Billing/` — each with its own domain, use cases, adapters;
@@ -257,10 +265,13 @@ src/
     Application/       use cases, ports; knows no HTTP and no SQL
     Infrastructure/    adapters: repositories, clients, queue
     Presentation/      controllers, presenters, response schemas
+bootstrap/           the Composition Root: assembly and wiring, nothing else
 config/              bootstrap settings, no secrets ("configuration")
 migrations/          one at a time, forward only ("database")
 resources/lang/      language files ("language")
-tests/               mirrors src/ one to one
+tests/               mirrors src/ one to one, plus two folders:
+  Contract/            port suites shared by all implementations ("tests")
+  Acceptance/          the outer test of each capability ("tests")
 docs/                decisions, structure, measurements ("documentation")
 ```
 
@@ -446,7 +457,12 @@ that "fix it" is fixing one copy of three (appendix, item 3).
 
 **What is shared must be the list of mandatory checks, not just the types.**
 `[inherited]` A new domain that inherited the types but not the list of
-checks will repeat all the mistakes of the first — one per layer.
+checks will repeat all the mistakes of the first — one per layer. The list
+is the pass's contract suite ("tests"), one per system: access right,
+ownership, role, fitness, and "not yours" answered like "no such thing"
+("security"). **Checked by** (`[taken on faith]`): the suite runs over
+every resource type registered with the pass, so a new one is tested
+without anyone remembering to add it.
 
 **Data crosses a boundary as a DTO, not as an array.** `[taken on faith]`
 An array, "raw" JSON or an anonymous structure wandering between layers is a
@@ -482,9 +498,11 @@ the author knows the set of fields. Every boundary has its own type:
   validation; "this slot is already taken" is a domain decision, and its place
   is in the domain, not in an annotation.
 
-**One language · Ubiquitous Language.** `[inherited]` A term in code, in a
+**Two names for one thing become two things in the code · Ubiquitous
+Language.** `[inherited]` A term in code, in a
 document and in conversation is one. Diverging names are the first sign the
-model is wrong.
+model is wrong. In these rules a *consumer* is whoever calls the system
+from outside: a person through a channel or a program through the API.
 
 ---
 
@@ -523,7 +541,7 @@ Everything that can arrive twice — a client retry, a queue delivery, a job
 restart — carries an idempotency key; the retry returns the previous result
 instead of doing it a second time.
 *A related but different trouble — concurrent calls by one owner — was paid
-for live and is closed by the per-owner queue ("users"). Idempotency does not
+for live and is closed by the per-user queue ("users"). Idempotency does not
 replace it: a race and a retry are different troubles, and protection from
 one reads as protection from both exactly until the first failure.*
 
@@ -620,7 +638,9 @@ sum type) whose exhaustiveness is checked by the compiler or a linter: there a
 of the question "who changed this".
 
 **Checked by:** a linter, tools by stack in `docs/stacks.md`: final and
-read-only by default, a cap on inheritance depth, exhaustive branching over
+read-only by default, a cap on inheritance depth (the number is set once in
+the linter's configuration: the lowest the framework's own base classes
+allow), exhaustive branching over
 a closed set. In a language without classes (Go, Rust) the inheritance rules
 do not apply; the rest do. Public setters in `Domain/` and call chains
 through foreign objects have no stock rule in any stack — a custom linter
@@ -647,8 +667,12 @@ what exists:
 **Red before green, and the red must be seen.** `[inherited]`
 A test is written before the code and must fail before the code appears: a
 test that never failed may have replicated the mistake of existing behaviour.
-This rule is the first to be broken, and silently — the rhythm is checked by
-commit history, not by feeling.
+This rule is the first to be broken, and silently — so the rhythm is
+checked, not felt: for each closed part the plan file keeps the new tests'
+failures from before the code ("workflow"), a defect fix quotes its own in
+the merge request, and the reviewer reads them as the first question. A
+separate red commit is allowed on the capability's branch, not required;
+the main branch stays green.
 
 **The kind of test is chosen by risk, not by ritual.** `[taken on faith]`
 A test written for ritual gives a green tick without removing a single risk
@@ -794,6 +818,7 @@ exists:
 - Multi-tenancy is in the schema, not added later
 - Authorisation on every access, not at session login
 - A dialogue session is state in the database
+- Concurrent calls by one user double the state · the per-user queue
 - Flood is suppressed at the entrance, before the queue
 - Support is a role in the system, not access to the database
 
@@ -825,6 +850,7 @@ what exists:
 - A branch lives briefly; a commit does one thing
 - A commit is not done until it is pushed
 - Green CI is the condition for merging
+- An unreviewed change carries its author's blind spot into the main branch
 - The check is proportionate to the edit's weight
 - A review with no findings is either honest or blind — a fake tells which
 - The report names what was checked, not what was inferred
@@ -859,7 +885,7 @@ project's own and appear when their "grows with" event first happens.
 | `docs/adr/NNNN-*.md` | why we decided so | every decision |
 | `docs/prior-art.md` | what already exists in the open; what we looked at and why we did not take it | before a new capability |
 | API specification | the external contract ("external contract") | a contract change |
-| `docs/findings.md` | what was verified live **in this project** | every experiment |
+| `docs/findings.md` | what happened **in this project**, by date: keeper and calendar, incidents, deletions, revisions, experiments | every such event |
 | `docs/brief-*.md` | what exactly we are building and what we do not know yet ("workflow") | before every capability |
 | `docs/plan-*.md` | in what order we build and when a part is closed ("workflow") | before every capability |
 | `docs/cold-review.md` | how to run a cold review ("documentation") | a procedure edit |
@@ -919,8 +945,11 @@ periodic obligations scattered across the rules are done by no one: the
 restore-from-backup check ("database"), the contract run against the
 third-party API ("architecture"), dependency updates ("DRY, YAGNI and
 ready-made solutions"), the cold review ("documentation") and the revision
-itself. The list is in `docs/findings.md` next to the revision entry; a
-missed date is a finding, not forgetfulness.
+itself. Until the project names its own intervals: the restore check and
+the revision quarterly, the contract run weekly, minor dependency updates
+monthly, a cold review on every version considered ready and at least twice
+a year. The list is at the top of `docs/findings.md`, under the keeper's
+name; a missed date is a finding, not forgetfulness.
 
 The pass goes by a list, not by "rereading":
 
@@ -928,8 +957,10 @@ The pass goes by a list, not by "rereading":
    `[taken on faith]` for the third quarter in a row — give it a check, or
    delete it if nobody can name the damage any more;
 2. **the non-compliance table and `docs/debt.md`:** have the conditions
-   fired; are there known violations not recorded there; rows without a
-   price or a condition are removed;
+   fired; are there known violations not recorded there — direct pushes
+   that carried product code among them ("workflow"); rows without a price
+   or a condition, and exceptions of the dependency scan past their date,
+   are removed;
 3. **uncheckable rules against today's tools:** the stack is chosen, the
    linters exist — which rule can now be assigned a check;
 4. **dead rules:** whose damage is no longer possible (header) — delete, not
@@ -938,9 +969,9 @@ The pass goes by a list, not by "rereading":
    number of questions in the last cold review.
 
 - **limit:** the revision is not a review of the whole file; a pass over the
-  five items, an hour, the result is edits and a line in `docs/findings.md`
-  with the date and the outcome. A review with no findings three times in a
-  row — a fake gets planted ("workflow");
+  five items, an hour, the result is edits and an entry in
+  `docs/findings.md` with the date and the outcome per item. A review with
+  no findings three times in a row — a fake gets planted ("workflow");
 - **checked by:** a revision entry with a date; its absence for a period is
   in itself a finding of the next revision.
 
@@ -955,7 +986,7 @@ discovered again in a year.
 
 **Debt has a trigger condition**, `[inherited]` otherwise it lives forever
 and becomes an ornament of the register (`docs/debt.md`): "we fix it at the
-third consumer of the file", "at the first failure on the live system".
+third user of the file", "at the first failure on the live system".
 
 **The price of debt is checked, not inherited.** `[inherited]` Debt with an
 inflated price is indistinguishable from real debt — both look like "bearable
@@ -1032,7 +1063,7 @@ one is done first:
 **Before the first deploy** — without this nothing can be shown outside:
 
 - [ ] staging on the same migration chain, version check; a snapshot of the production schema once production exists ("database")
-- [ ] dialogue state in the database; idempotency key on incoming messages ("users")
+- [ ] dialogue state in the database, if there is a conversational channel; idempotency key on incoming messages ("users", "transactions")
 - [ ] if there is background work — queue and events: the full port contract
       suite, the event catalogue in CI ("one capability")
 - [ ] API specification and its check by a test ("documentation")
@@ -1113,9 +1144,10 @@ entry moves to `docs/findings.md` and the rule's tag changes.
 | rule | state | price | trigger condition |
 |---|---|---|---|
 | "language" | this edition was produced by translation on 2026-12-28 and has not been cold-reviewed: wording that was argued over was carried across by one translator | a rule whose wording reads differently from the one the team argued about gets applied differently | the first cold review of this edition (`docs/cold-review.md`) → findings are fixed here; no second-language edition is kept |
-| "origin tags" | the appendix is "the source of every `[inherited]`", but only 15 of the 53 rule paragraphs with that tag carry a link to their item (`scripts/lint-rules.py --stats`) | in an argument about the others there is nothing to reread but memory | first argument about a rule without a link → a link to an appendix item or a downgrade to `[taken on faith]` |
-| requirement 2 (header) | 155 tagged rule paragraphs, 48 explicit "checked by" markers (`scripts/lint-rules.py --stats`, 2026-12-28); part of the rest name a check inside the text (CI, linters, tests), the others rest on review and memory — while "a rule that rests on memory does not hold". The checks named are obligations on a project's code: the starter ships only the document linter | review catches it while the team is small and remembers; as the file grows it catches less and less | first violation of a rule without a check that reaches production → the rule gets a check or leaves the root. **Before every rule addition — the question: what do we delete in exchange** |
-| gates against shipping | the process optimises for correctness while a project dies of not shipping | zero today: there have been no releases yet | **six weeks without an external release** → the process is cut, not the product: gates are trimmed to those with an automatic check, the rest goes to `docs/` until the rhythm is restored; a record of the cut goes here too |
+| "origin tags" | the appendix is "the source of every `[inherited]`", but only 16 of the 54 rule paragraphs with that tag carry a link to their item (`scripts/lint-rules.py --stats`) | in an argument about the others there is nothing to reread but memory | first argument about a rule without a link → a link to an appendix item or a downgrade to `[taken on faith]` |
+| requirement 1 (header) | 13 rule names state a principle or a label, not damage: "Tell, Don't Ask", "Composition over inheritance", "Polymorphism over branching on type", "Immutability by default", "Decisions go in ADRs", "The README answers three questions", "Least privilege", "Parameterised queries only", "Limits are declared", "One build, many environments", "The default is safe", "Lease with renewal and a job timeout", "One identity, many channels" | the name does not say what breaks; the reader has to open the rule to learn why it exists | the next edit of such a rule for any reason → it is renamed by its damage, the pointer name with it |
+| requirement 2 (header) | 158 tagged rule paragraphs, 52 explicit "checked by" markers (`scripts/lint-rules.py --stats`, 2026-12-29); part of the rest name a check inside the text (CI, linters, tests), the others rest on review and memory — while "a rule that rests on memory does not hold". The checks named are obligations on a project's code: the starter ships only the document linter | review catches it while the team is small and remembers; as the file grows it catches less and less | first violation of a rule without a check that reaches production → the rule gets a check or leaves the root. **Before every rule addition — the question: what do we delete in exchange** |
+| gates against shipping | the process optimises for correctness while a project dies of not shipping | zero today: there have been no releases yet | **six weeks without an external release**, counted from the last one or, while there has been none, from the first commit of code → the process is cut, not the product: gates are trimmed to those with an automatic check, the rest goes to `docs/` until the rhythm is restored; a record of the cut goes here too |
 
 A rule moves here when it is **knowingly** not met and that is accepted for
 now — not when someone intends to fix it. A row without a price and a trigger

@@ -47,7 +47,14 @@ and `user`:
 **Multi-tenancy is in the schema, not added later.** `[taken on faith]`
 Every user table carries the owner from day one; filtering goes through the
 pass ("model and data"), not through the query author's memory. Outside,
-"no such thing" and "not yours" are indistinguishable ("security").
+"no such thing" and "not yours" are indistinguishable ("security"). The
+owner is a user by default. If the brief's second round ("workflow") says
+the data belongs to an organisation, the owner is the organisation, and a
+user reaches it through a membership that carries the role inside it; the
+system-wide roles above stay on the user. The column is
+`owner_id` either way; which of the two it names is an ADR written before
+the first migration, because the kind of owner cannot be changed without
+rewriting every query.
 
 **Authorisation on every access, not at session login.** `[inherited]`
 "Already logged in", "already said hello" is not an access state: every
@@ -56,20 +63,39 @@ removed from the interface is not protection: it can be reached directly.
 
 **A dialogue session is state in the database** ("one capability"), keyed
 by user and channel; otherwise a second instance or a restart resets
-everyone mid-way. `[taken on faith]` — except serialisation, paid for live
-(the last item):
+everyone mid-way. `[taken on faith]` *Applies if there is a conversational
+channel — a bot, a chat, a multi-step form; otherwise delete it.*
 
 - a dialogue step has an expiry: one abandoned a week ago starts over;
 - a press on a button of an old message arrives into a foreign state and is
-  politely rejected, not applied to the current one;
-- **one user's messages are serialised per user** — the per-owner queue: two
-  quick presses do not produce two orders. `[inherited]` — concurrent calls
-  by one owner doubled the state under load, and it was the per-owner queue
-  that closed it (appendix, item 9).
+  politely rejected, not applied to the current one.
+
+**Concurrent calls by one user double the state · the per-user queue.**
+`[inherited]` Two quick presses must not produce two orders: one user's
+runs of the same command never overlap and keep their order. Concurrent
+calls by one owner — there the owner was a user — doubled the state under
+load, and a queue per owner closed it (appendix, item 9). The key is the
+acting user and the command, also where an organisation owns the data: two
+members editing one record are an ordinary concurrent edit, resolved in the
+use case, not here. Other commands of the same user, and deliveries to
+subscribers (`docs/events.md`), are not held back.
+
+- **a command run as a job** is serialised by the queue: a concurrency key
+  or a group from the library, or, where it has none, the adapter hands a
+  worker only the oldest waiting job of that key, under a lock held for the
+  run. A failing job holds back only later jobs of its own key, until it
+  succeeds or goes to the dead-letter;
+- **a command run in the request** is serialised by a lock on the same key,
+  outside the transaction — an advisory lock or one in the shared store
+  ("one capability") — taken before anything else, an external call
+  included, and released after commit;
+- **checked by:** item 11 of the port contract suite (`docs/events.md`) for
+  jobs; for requests, a test: two concurrent calls by one user give one
+  effect, then the other.
 
 **Flood is suppressed at the entrance, before the queue.** `[taken on faith]`
 The rate limit **per user** sits before enqueuing: a hundred messages a second
-from one user would pass both the pass and authentication, and per-owner
+from one user would pass both the pass and authentication, and per-user
 serialisation would turn them into a long personal traffic jam paid for by
 the shared workers. Whoever exceeds it gets a polite refusal, not a place in
 the queue; the trigger is a milestone ("observability").

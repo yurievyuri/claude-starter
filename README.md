@@ -14,7 +14,7 @@ projects built on it go better.
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-**Current version:** 0.1.2, 28 December 2026. See [what changed](CHANGELOG.md)
+**Current version:** 0.2.0, 29 December 2026. See [what changed](CHANGELOG.md)
 and [how to change a rule](CONTRIBUTING.md).
 
 ## What changes in a rule
@@ -128,14 +128,14 @@ table.
 ## What we know about the result
 
 No project has been built on these rules yet, so no rule is `[verified]`.
-The counts on 28 December 2026, from `lint-rules.py --stats`:
+The counts on 29 December 2026, from `lint-rules.py --stats`:
 
 | What was counted | Number |
 |---|---|
-| Rule paragraphs that carry an origin tag | 155 |
-| of them `[inherited]` from two earlier projects | 53 |
-| of them `[taken on faith]` | 102 |
-| Explicit "checked by" markers | 48 |
+| Rule paragraphs that carry an origin tag | 158 |
+| of them `[inherited]` from two earlier projects | 54 |
+| of them `[taken on faith]` | 104 |
+| Explicit "checked by" markers | 52 |
 
 Of the six skills, only `start-project` has been run: three times, on an
 empty project with Claude Code 2.1.358, and not in full. Its step "before
@@ -151,10 +151,13 @@ column of [the table](docs/stacks.md) once you have a stack.
 
 Three reviews are on record. The first was a simulation by an assistant that
 had helped write the rules. The two latest were run by an AI model in a
-separate process and produced 48 and 41 findings. Of those, 15 are still
-open and need the author's decision; they are listed in
-[the review log](docs/cold-review-log.md). None of the three was fully cold,
-and the log says why.
+separate process and produced 48 and 41 findings. None is open now: the
+last 15 were decided on 29 December, 14 by an edit and one by a row in the
+table of rules that are knowingly not met. A separate model run then read
+those decisions three times and found 20, 11 and 8 defects, all answered
+by edits; the last answers have not been read by anyone.
+[The review log](docs/cold-review-log.md) lists the decisions. None of the three
+reviews was fully cold, and the log says why.
 
 ## Who it won't suit
 

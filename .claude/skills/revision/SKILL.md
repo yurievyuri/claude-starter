@@ -17,7 +17,9 @@ Start with `python3 scripts/lint-rules.py` and note the root's line count.
    revisions in a row — give it a check, or propose deleting it if nobody
    can name the damage any more.
 2. **Non-compliance table and `docs/debt.md`.** Has any trigger condition
-   fired? Are there known violations that are not recorded there? A row
+   fired? Are there known violations that are not recorded there — direct
+   pushes to the main branch that carried product code among them? Remove
+   the dependency scan's exceptions that are past their date. A row
    without a price and a trigger condition is invalid and is removed.
 3. **Uncheckable rules against today's tools.** The stack is chosen and
    linters exist: which rules can now get a check? List them.

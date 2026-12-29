@@ -84,8 +84,10 @@ rebuilt per environment; the only difference is configuration. Otherwise the
 untested goes to production.
 
 **Infrastructure is brought up by code, not by hand in a console.**
-`[taken on faith]` *Applies if the environment is cloud or managed;
-otherwise delete it.* What was clicked together in a console is not
+`[taken on faith]` *Applies if the project is deployed anywhere — a cloud,
+a managed service or a server of your own; delete it only for a library or
+a tool that is never deployed.* What was clicked together in a console or
+typed into a server by hand is not
 reproducible, not reviewable and lives in the clicker's head — the same as
 files spread across the system ("one capability"), only more expensive: the
 second environment is assembled by hand and silently differs from the

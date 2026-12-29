@@ -20,7 +20,7 @@ writing one is not a precondition for starting.
 | magic literals ("model and data") | `phpmnd` | `no-magic-numbers` (ESLint) | `PLR2004` (ruff) | — |
 | shell command built as a string ("security") | `shell_exec`, `exec`, `system`; allowed: `proc_open([...])` | `child_process.exec`; allowed: `execFile` | `shell=True` — `S602` (ruff) | `Command::new("sh").arg("-c")`; `Command` takes arguments separately |
 | final and read-only by default ("OOP") | `final_class` (PHP-CS-Fixer), `readonly` | `prefer-readonly` (typescript-eslint), `immutable-data` (eslint-plugin-functional) | `@dataclass(frozen=True)`, `typing.final` with a type checker | immutable by default — the compiler |
-| inheritance depth ("OOP") | `DepthOfInheritance` (PHPMD) | `no-class-inheritance` (eslint-plugin-functional) | — | no inheritance in the language |
+| inheritance depth ("OOP") | `DepthOfInheritance` (PHPMD) | `no-class-inheritance` (eslint-plugin-functional): bans it outright, stricter than the cap | — | no inheritance in the language |
 | exhaustive branching over a closed set ("OOP", "model and data") | unhandled `match` arms (PHPStan) | `switch-exhaustiveness-check` (typescript-eslint) | `assert_never` with a type checker | `match` — the compiler |
 | public setters in `Domain/` ("OOP") | — | — | — | — |
 | call chain through foreign objects ("OOP") | — | — | — | — |

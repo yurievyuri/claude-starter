@@ -15,6 +15,7 @@ the rules differ.
 - the order of parts; each part has a **closing criterion** and the kinds
   of tests chosen for its risk;
 - irreversible decisions, listed separately;
+- the switch, in the first part;
 - which facts (events) the capability produces;
 - for a capability with several surfaces, a table "surface × application
   state": what may be shown where;

@@ -104,9 +104,21 @@ itself is theatre, not a gate:
 3. **as the adversary:** what cannot be bolted on later, what costs more than
    it looks, where else this shape occurs.
 
-In the plan itself: the order of parts, each with a **closing criterion**
-("tests"), and separately the irreversible decisions. Without closing
-criteria a plan is a list of intentions.
+The plan holds the following, and nothing else is required of it:
+
+- the order of parts, each with a **closing criterion** and the kinds of
+  tests chosen for its risk ("tests");
+- the irreversible decisions, listed separately;
+- the switch, in the first part ("configuration");
+- which facts (events) the capability produces (`docs/events.md`);
+- for a capability with several surfaces, the table "surface × application
+  state" ("tests");
+- a link to the design, when its condition above has fired;
+- as the work goes: the traces of the reviews and, for each closed part,
+  the new tests' failures from before the code and the surviving mutants
+  with a reason ("tests").
+
+Without closing criteria a plan is a list of intentions.
 
 - **limit:** the brief and the plan are per capability, not per edit; but
   what cannot be bolted on later always requires them, even in a ten-line
@@ -120,7 +132,15 @@ criteria a plan is a list of intentions.
   one a week later.
 
 **A branch lives briefly; a commit does one thing.** `[taken on faith]` The
-message explains **why**, not retells the diff.
+message explains **why**, not retells the diff. "Briefly" is one capability
+and at most ten working days: the branch carries the capability's parts as
+commits, takes in the main branch daily, and merges when the outer
+test turns green ("tests"). **Checked by:** a scheduled CI job lists the
+branches older than ten working days; each is a finding for the keeper —
+the capability was too large for one brief. **Limit:** documents and the
+project's own tooling — rules, CI, tool settings — take no branch (below);
+product and infrastructure code always does, even when nothing visible
+changes.
 
 **A commit is not done until it is pushed.** `[inherited]` What exists only
 on this machine exists until the first disk failure; pushing is part of the
@@ -132,11 +152,34 @@ direct printing, "observability"), types, tests, migrations ("database": the
 second run from the moment a production environment exists), secrets
 ("security"), the contract check against the document ("documentation"), the
 document linter (root header, "origin tags"), links to the brief and plan on
-the first edit of a capability — a file path in the commit message or PR
-description, checked by a grep on the name pattern. A check that can be skipped
+the first edit of a capability — recognised by a new product-feature line
+in `docs/capabilities.md` in the diff (a mechanism's line asks for
+nothing); the commit message or PR description then carries the path of
+the brief and of the plan, or of the ADR that holds them, checked by a
+grep on the name pattern; a feature added inside an existing module
+without a line escapes this, and only the reviewer's first question
+catches it. A check that can be skipped
 will be skipped on the worst day. Red CI on the main branch is fixed before
 continuing; a capability's outer test may stay red on its own branch until its
 last part ("tests").
+
+**An unreviewed change carries its author's blind spot into the main
+branch.** `[taken on faith]` The author reads what they meant, not what they
+wrote — the reason a plan is not reviewed by its author (above). A change
+that travels by a branch merges after a review by someone who did not write
+it: another person, or a separate model run that gets the diff, the
+author's report (below) and, for a capability, the brief and the plan — and
+none of the conversation. The reviewer answers three questions: does it do
+what was asked (the plan's part with its recorded red failures, or the
+defect with the red failure quoted in the description), where else does
+this shape occur, what does the report say was not run. **Checked by:** the
+host requires one approval on a merge request into the main branch; for one
+person with a model executor,
+the description carries a line `Reviewed-by-run:` with what ran and what
+it found, and CI fails a merge request without it. **Limit:** an edit that
+takes no branch (the next rule) is not reviewed before the push: it uses
+the host's bypass for named people, and the revision lists those pushes —
+one that carried product code is a finding ("documentation").
 
 **The check is proportionate to the edit's weight.** `[inherited]` An edit
 without executable code — a document, a comment, already-covered configuration
