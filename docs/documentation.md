@@ -47,6 +47,7 @@ the project's own and appear when their "grows with" event first happens.
 | API specification | the external contract ("external contract") | a contract change |
 | `CHANGELOG.md` | what changed for the user, by version ("workflow") | every change a user will notice |
 | `docs/findings.md` | what happened **in this project**, by date: keeper and calendar, incidents, deletions, revisions, experiments | every such event |
+| `docs/field-report-*.md` | what a live incident showed about a rule, told without private data; where it was sent | an incident that concerns a rule |
 | `docs/brief-*.md` | what exactly we are building and what we do not know yet ("workflow") | when "workflow" asks for one |
 | `docs/plan-*.md` | in what order we build, when a part is closed and where the work stands now ("workflow") | when "workflow" asks for one |
 | `docs/cold-review.md` | how to run a cold review ("documentation") | a procedure edit |
@@ -131,7 +132,8 @@ The pass goes by a list, not by "rereading":
 4. **dead rules:** whose damage is no longer possible ("origin tags") — delete
    the text, the name in the list and the line in the root;
 5. **weight and drift:** the size of the root against the threshold, the
-   number of questions in the last cold review.
+   number of questions in the last cold review; the incidents without a field
+   report.
 
 - **limit:** the revision is not a review of the whole file; a pass over the
   five items, an hour, the result is edits and an entry in
@@ -145,3 +147,27 @@ it in `docs/`, not in the root; a conclusion from `docs/findings.md` that cost
 time becomes a line in the rule it changes — otherwise it will be discovered
 again in a year. The tag becomes `[verified]` only if the entry is an incident
 ("origin tags").
+
+**A lesson that stays in one project is paid for again in the next · the field
+report.** `[taken on faith]` An incident on a live project is the only thing that
+shows whether a rule holds, and the starter does not see it. So an entry in
+"Incidents" that concerns a rule becomes a report to the source named at the top
+of `CLAUDE.md`: the rule held, failed, was refuted or was missing. The
+`field-report` skill drafts it when a part is closed and at the revision;
+`docs/field-report-*.md` keeps the text and the address of the issue.
+
+- **Only what live work has shown.** The incident happened to a product with
+  users, after the rules came into the project, and a new wording has gone out
+  with at least one release. An idea, or an incident on a trial copy, is not a
+  report.
+- **Nothing leaves by itself.** The page it goes to is public. The report tells
+  the shape of the failure, without names, code and log lines; the owner reads it
+  and sends it, and "Field reports: on" or "off" at the top of `docs/findings.md`
+  is the owner's too.
+- **Checked by:** `scripts/field-report.py` refuses a report without a dated
+  incident, a live project, an existing rule name or a release with the new
+  wording, and one that holds an address, a key or the project's name; with
+  `--pending` it names the incidents without a report, and the revision reads
+  that list. Clients' names it does not know: the owner's reading is the check.
+- **Trigger condition:** the first incident after the first user. **Limit:** a
+  project that may not speak about itself writes "off", and the rule is silent.

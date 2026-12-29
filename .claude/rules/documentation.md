@@ -23,3 +23,5 @@ the names, so it is visible what exists:
 - A new checkout cannot be started or tested · the README
 - The document has a calendar revision, and it has a name on it
 - The road runs both ways
+- A lesson that stays in one project is paid for again in the next · the field
+  report
