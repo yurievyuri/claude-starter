@@ -57,15 +57,16 @@ changed files) and the merge (a full run in CI). Expensive gates go on a
 completed part, not on every step: a run after every edit turns minutes into
 hours (appendix, item 16).
 
-**A part is closed before moving to the next.** `[taken on faith]`
-A part is one item of the plan's order, with its own closing criterion
-("workflow"). Closed: that criterion holds, the units are green, the part
-has been run live (the rule below), mutations have run, survivors are killed
-or recorded with a reason; the capability's outer test turns green with the
-last part. Two half-checked parts cost more than two closed one
-after another: at the first failure nobody knows whose half it is. Signs of
-violation: "I'll finish the tests later"; red next to another part's new
-code; an edit on top of mutations that were never run.
+**A part is closed before moving to the next.** `[taken on faith]` A part is one
+item of the plan's order, with its own closing criterion ("workflow"). Closed:
+that criterion holds, the units are green, the part has been run live (the rule
+below), mutations have run, survivors are killed or recorded with a reason; the
+capability's outer test turns green with the last part. Two half-checked parts
+cost more than two closed one after another: at the first failure nobody knows
+whose half it is. Signs of violation: "I'll finish the tests later"; red next to
+another part's new code; an edit on top of mutations that were never run. The
+rule is per executor: two of them hold two parts, one each, in separate branches
+("workflow").
 
 **Green gates do not replace a live run.** `[inherited]` All the production
 defects of a two-day ticket were found by hand — a screenshot, a real action,
