@@ -14,7 +14,7 @@ projects built on it go better.
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-**Current version:** 0.4.0, 29 December 2026. See [what changed](CHANGELOG.md)
+**Current version:** 0.4.1, 29 December 2026. See [what changed](CHANGELOG.md)
 and [how to change a rule](CONTRIBUTING.md).
 
 ## What changes in a rule
@@ -70,18 +70,18 @@ a "Before the first line" checklist.
 
 Nothing updates by itself: your project has deleted rules it doesn't need and
 changed others, and a script would undo that. The version you have is at the
-top of your `CLAUDE.md`. In your clone of this repository:
+top of your `CLAUDE.md`, with the commit it came from in brackets. In your
+clone of this repository, put that commit in place of `e5a6a57`:
 
 ```sh
-git fetch --tags
-git diff v0.4.0 v0.5.0 -- CHANGELOG.md CLAUDE.starter.md docs scripts .claude
+git fetch
+git diff e5a6a57 origin/main -- CHANGELOG.md CLAUDE.starter.md docs scripts .claude
 ```
 
-Put your version first and the newer one second. The diff starts with the new
-changelog entries. Carry over what you want, change the version at the top of
-`CLAUDE.md` and run the linter. You can give this to Claude Code:
-"move our rules from 0.4.0 to 0.5.0 by this diff, keep our deletions and
-edits".
+The diff starts with the new changelog entries. Carry over what you want,
+change the version and the commit at the top of `CLAUDE.md` and run the
+linter. You can give this to Claude Code: "move our rules to the newer version
+by this diff, keep our deletions and edits".
 
 ## What you get
 

@@ -1,10 +1,16 @@
 # Changelog
 
-The version is the top entry here, repeated in `README.md` and set as a tag
-on the release. A change to what a rule requires raises the second number;
+The version is the top entry here, repeated in `README.md`; one commit here is
+one release. A change to what a rule requires raises the second number;
 fixes that leave the requirements as they were raise the third. Version 1.0
 comes when a real project has been built on these rules; from then on a
 change that breaks an adopted project raises the first.
+
+## 0.4.1 · 29 December 2026
+
+- `README.md`: moving to a newer version goes by the commit written at the
+  top of the project's `CLAUDE.md`. The first text asked for tags, and 0.4.0
+  came out without them.
 
 ## 0.4.0 · 29 December 2026
 
@@ -56,7 +62,7 @@ project on these rules has to do differently:
 - The previous version of an API works beside the new one until an announced
   day.
 - `adopt.sh` writes the version of the rules into the project's `CLAUDE.md`;
-  `README.md` says how to move to a newer one. Releases have tags.
+  `README.md` says how to move to a newer one.
 
 **Scripts**
 
