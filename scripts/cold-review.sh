@@ -8,6 +8,9 @@
 #   scripts/cold-review.sh min             # document, subject only
 #   scripts/cold-review.sh full <feature>  # task: brief+plan+registry+structure+prior-art
 #   scripts/cold-review.sh min <feature>   # task: brief+plan only
+#   COLD_REVIEW_PACKAGE=out.md scripts/cold-review.sh full
+#       # no run: write the reader text and the package to out.md, to hand
+#       # to a reader this script cannot start (a person, another model)
 #
 # Output goes to stdout and docs/cold-review-runs/. A human curates findings
 # into docs/cold-review-log.md; the fix/reject verdict is never automated.
@@ -78,6 +81,13 @@ for f in "${FILES[@]}"; do
     PKG+=$'\n\n===== FILE: '"$f"$' (absent in package) =====\n'
   fi
 done
+
+if [[ -n "${COLD_REVIEW_PACKAGE:-}" ]]; then
+  printf '%s' "$PROMPT$PKG" > "$COLD_REVIEW_PACKAGE"
+  echo "package written: $COLD_REVIEW_PACKAGE (${#FILES[@]} files) — the" \
+       "answer goes to $RUNS/ by hand, then into docs/cold-review-log.md" >&2
+  exit 0
+fi
 
 mkdir -p "$RUNS"
 COLD="$(mktemp -d)"; trap 'rm -rf "$COLD"' EXIT

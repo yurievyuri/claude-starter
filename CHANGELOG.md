@@ -4,6 +4,12 @@ The version is in `README.md`. A change to what a rule requires raises the
 second number; fixes that leave the requirements as they were raise the
 third.
 
+## 0.3.1 · 29 December 2026
+
+- `cold-review.sh`: with `COLD_REVIEW_PACKAGE=out.md` it writes the reader
+  text and the package to one file and runs nothing — for a reader the
+  script cannot start, a person or a model of another vendor.
+
 ## 0.3.0 · 29 December 2026
 
 Review #4 by a model reader: 48 findings, 26 questions (21 and 22 before).
