@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
-"""Document linter for the rules set (root file + docs/).
+"""Document linter for the rules set (root file, .claude/rules/, docs/).
 
 Checks what can be checked mechanically; exits 1 on any error.
 
-  1. sections 0-18 are present in the root;
+  1. sections 0-18 are present in docs/, and the map in the root leads each
+     number to the file that has it;
   2. every "appendix, item N" reference resolves, and every appendix item
      is referenced at least once;
-  3. every docs/*.md path named in the root is in the document table, and
-     every file in docs/ matches an entry of that table (an entry may be a
-     pattern, like docs/brief-*.md);
-  4. every rule name in a pointer list ("... what exists:") is a bold rule
-     heading in the docs/ file that list points to;
+  3. every docs/*.md path named in the root is in the document table
+     (docs/documentation.md), and every file in docs/ matches an entry of it
+     (an entry may be a pattern, like docs/brief-*.md);
+  4. every rule name in a list of .claude/rules/ and in the root is a bold
+     rule name in the docs/ file it points to, and every tagged rule of that
+     file is in the list; a list has paths, or it loads in every session;
   5. line width <= 84, except tables, checklists, quotes and author lines;
   6. no triple blank lines;
   7. English only: no Cyrillic anywhere, docs/adr/ included;
@@ -26,7 +28,8 @@ Checks 5, 6 and 8 apply to the rules themselves, not to the documents a
 project writes for itself (PROJECT_DOCS below): those are only checked for
 language and for a place in the document table.
 
-Warnings (do not fail the run): the root is over its size threshold; a
+Warnings (do not fail the run): the root is over its size threshold; once
+docs/structure.md exists, a list whose paths match no file; a
 paragraph that opens with a bold rule name and carries no origin tag, in a
 file or section that has no whole-section tag. The second is a heuristic -
 read the list, do not trust it blindly.
@@ -39,7 +42,11 @@ import sys
 from pathlib import Path
 
 WIDTH = 84
-THRESHOLD = 1200  # root size, lines; see the root's non-compliance table
+THRESHOLD = 200  # root size, lines; it loads in every session, docs/rules.md
+APPENDIX = "docs/origins.md"
+TABLE = "docs/documentation.md"
+# Files that quote tags but hold no rules about code.
+SERVICE = ("rules.md", "checklists.md", "origins.md", "non-compliance.md")
 TAG = re.compile(r"\[(verified|inherited|taken on faith)\]")
 RULE_TAG = re.compile(r"`\[(verified|inherited|taken on faith)\]`")
 CHECK = re.compile(r"\*\*(?:[Cc]hecked\s+by|Two\s+checks|The\s+check\s+is\s+automatic)"
@@ -78,28 +85,33 @@ all_docs = sorted((REPO / "docs").glob("*.md"))
 project_docs = [d for d in all_docs
                 if any(fnmatch.fnmatch(d.name, p) for p in PROJECT_DOCS)]
 docs = [d for d in all_docs if d not in project_docs]
+lists = sorted((REPO / ".claude" / "rules").glob("*.md"))
 rule_files = [ROOT] + docs
 prose_files = rule_files + [p for p in (REPO / "README.md",
                                         REPO / "CONTRIBUTING.md") if p.is_file()]
 
-# 1. sections 0-18
+def read(name):
+    path = REPO / name
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+# 1. sections 0-18, and the map
+heads = {}
+for d in docs:
+    m = re.match(r"# (\d+)\. ", d.read_text(encoding="utf-8"))
+    if m:
+        heads[int(m.group(1))] = f"docs/{d.name}"
 for n in range(19):
-    if not re.search(rf"^## {n}\. ", root_text, re.M):
+    row = re.search(rf"^\| {n} · [^|]*\| `(docs/[\w-]+\.md)` \|", root_text, re.M)
+    if n not in heads:
         err(ROOT, 1, f"section {n} is missing")
+    elif not row or row.group(1) != heads[n]:
+        err(ROOT, 1, f"the map does not lead section {n} to {heads[n]}")
 
 # 2. appendix references
-app_start = next((i for i, l in enumerate(root_lines)
-                  if l.startswith("## Appendix")), None)
-items = set()
-if app_start is None:
-    err(ROOT, 1, "appendix is missing")
-else:
-    for l in root_lines[app_start:]:
-        if l.startswith("## ") and not l.startswith("## Appendix"):
-            break
-        m = re.match(r"(\d+)\. \*\*", l)
-        if m:
-            items.add(int(m.group(1)))
+items = {int(n) for n in re.findall(r"^(\d+)\. \*\*", read(APPENDIX), re.M)}
+if not items:
+    err(ROOT, 1, f"appendix is missing ({APPENDIX})")
 used = set()
 for path in rule_files:
     text = squash(path.read_text(encoding="utf-8"))
@@ -113,46 +125,62 @@ for n in sorted(items - used):
     err(ROOT, 1, f"appendix item {n} is never referenced")
 
 # 3. docs paths vs the document table
-table = {m for l in root_lines if l.startswith("| `docs/")
-         for m in re.findall(r"^\| `(docs/[\w.*-]+)`", l)}
+table = set(re.findall(r"^\| `(docs/[\w.*-]+)`", read(TABLE), re.M))
 for i, l in enumerate(root_lines, 1):
     for p in re.findall(r"`(docs/[\w.*-]+\.md)`", l):
-        if p not in table and not l.startswith("|"):
+        if p not in table:
             err(ROOT, i, f"{p} is not in the document table")
 for d in all_docs:
     if not any(fnmatch.fnmatch(f"docs/{d.name}", entry) for entry in table):
-        err(d, 1, "file has no entry in the root's document table")
+        err(d, 1, f"file has no entry in the document table ({TABLE})")
 
-# 4. pointer lists
-i = 0
-while i < len(root_lines):
-    if root_lines[i].rstrip().endswith("what exists:"):
-        j = i
-        while j > 0 and root_lines[j - 1].strip():
-            j -= 1
-        intro = " ".join(root_lines[j:i + 1])
-        target = re.search(r"`(docs/[\w-]+\.md)`", intro)
-        k = i + 1
-        while k < len(root_lines) and not root_lines[k].strip():
-            k += 1
-        names = []
-        while k < len(root_lines) and re.match(r"(- |  \S)", root_lines[k]):
-            if root_lines[k].startswith("- "):
-                names.append([k + 1, root_lines[k][2:].strip()])
-            else:
-                names[-1][1] += " " + root_lines[k].strip()
-            k += 1
-        if not target or not (REPO / target.group(1)).is_file():
-            err(ROOT, i + 1, "pointer list has no existing docs/ target")
-        else:
-            body = squash((REPO / target.group(1)).read_text(encoding="utf-8"))
-            for line, name in names:
-                if "**" + name.rstrip(":") not in body:
-                    err(ROOT, line,
-                        f"no rule named '{name}' in {target.group(1)}")
-        i = k
-    else:
-        i += 1
+
+# 4. names in the root and in .claude/rules/ against the rules in docs/
+def list_items(text):
+    """(line, squashed text) of every top-level list item."""
+    found = []
+    for n, l in enumerate(text.split("\n"), 1):
+        if l.startswith("- "):
+            found.append([n, l[2:]])
+        elif found and l.startswith("  ") and l.strip():
+            found[-1][1] += " " + l.strip()
+    return [(n, squash(t).strip()) for n, t in found]
+
+
+for n, item in list_items(root_text):
+    name = re.match(r"\*\*(.+?)[.:]?\*\*", item)
+    target = re.findall(r"`(docs/[\w-]+\.md)`", item)
+    if name and (not target or "**" + name.group(1)
+                 not in squash(read(target[-1]))):
+        err(ROOT, n, f"no rule named '{name.group(1)}' in "
+            f"{target[-1] if target else 'any docs/ file: none is named'}")
+
+for path in lists:
+    text = path.read_text(encoding="utf-8")
+    front = re.match(r"---\n(.*?)\n---\n", text, re.S)
+    paths = re.findall(r'^  - "(.+)"$', front.group(1), re.M) if front else []
+    if not paths:
+        err(path, 1, "no paths: the list would load in every session")
+    offset = front.group(0).count("\n") if front else 0
+    body = text[len(front.group(0)):] if front else text
+    target = re.search(r"`(docs/[\w-]+\.md)`", body)
+    rules = squash(read(target.group(1))) if target else ""
+    if not rules:
+        err(path, 1, "the list has no existing docs/ target")
+        continue
+    names = [(n + offset, t) for n, t in list_items(body)]
+    for n, name in names:
+        if "**" + name.rstrip(":") not in rules:
+            err(path, n, f"no rule named '{name}' in {target.group(1)}")
+    for para in read(target.group(1)).split("\n\n"):
+        m = re.match(r"\*\*([^*]+?)[.:]\*\* ?`\[", squash(para).strip())
+        if m and not any(m.group(1).startswith(t.rstrip(":")) for _, t in names):
+            err(path, 1, f"'{m.group(1)}' in {target.group(1)} is not in the list")
+    # A path that matches nothing is a list nobody will see.
+    if (REPO / "docs" / "structure.md").is_file() and paths:
+        if not any(next(REPO.glob(g + "/*" if g.endswith("**") else g), None)
+                   for p in paths for g in [p]):
+            warn(path, 1, "its paths match no file, so it never loads")
 
 # 5-8. per-file checks
 for path in prose_files:
@@ -175,7 +203,7 @@ for path in prose_files:
         if re.search(r"`\[(taken|taken on)$", l):
             err(path, n, "origin tag is split across two lines")
 # ADRs are the project's own too; they sit one level down, in docs/adr/.
-for path in project_docs + sorted((REPO / "docs" / "adr").glob("*.md")):
+for path in lists + project_docs + sorted((REPO / "docs" / "adr").glob("*.md")):
     for n, l in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
         if re.search("[\u0400-\u04FF]", l):
             err(path, n, "Cyrillic text (the canon is English)")
@@ -218,8 +246,9 @@ for path in rule_files:
     text = path.read_text(encoding="utf-8")
     if path != ROOT and re.search(r"`\[[a-z ]+\]` — the whole (section|file)", text):
         continue
-    if not TAG.search(text) or path.name.startswith("cold-review"):
-        continue  # the review files quote tags but hold no rules
+    if not TAG.search(text) or path.name.startswith("cold-review") \
+            or path == ROOT or path.name in SERVICE:
+        continue  # these quote tags but hold no rules
     section_tagged = False
     line = 1
     for para in text.split("\n\n"):
@@ -230,13 +259,7 @@ for path in rule_files:
             section_tagged = True
         opens_rule = re.match(r"\*\*[A-Z\"“][^*]{12,}?\.\*\*", squash(first)) \
             and not first.rstrip().endswith("what exists:")
-        in_service = path == ROOT and (
-            line < next((i for i, l in enumerate(root_lines)
-                         if l.startswith("## 0. ")), 0)
-            or line > next((i for i, l in enumerate(root_lines)
-                            if l.startswith("## Checklists")), 10**9))
-        if opens_rule and not TAG.search(para) and not section_tagged \
-                and not in_service:
+        if opens_rule and not TAG.search(para) and not section_tagged:
             warn(path, line + 1, "rule paragraph without an origin tag: "
                  + squash(first)[:60])
         line += para.count("\n") + 2
@@ -268,6 +291,6 @@ for w in warnings:
     print("warning:", w)
 for e in errors:
     print("error:", e)
-print(f"{len(rule_files)} rule files, root {len(root_lines) - 1} lines, "
+print(f"{len(rule_files)} rule files, {len(lists)} lists, root {len(root_lines) - 1} lines, "
       f"{len(errors)} errors, {len(warnings)} warnings")
 sys.exit(1 if errors else 0)

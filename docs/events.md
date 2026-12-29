@@ -2,12 +2,11 @@
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-Moved out of the "one capability" section of the root rules file: the root
-keeps the rule names and a link here. Checks, limits and tags are here;
-**what `[verified]`, `[inherited]`, `[taken on faith]` mean and how they are
-promoted is in the root file's header**. References like "section" and
-"appendix, item N" point there too, as do the checklists and the
-non-compliance table.
+The names of these rules are in `.claude/rules/events.md`: Claude Code loads
+that list when it opens such code. What the tags `[verified]`, `[inherited]`
+and `[taken on faith]` mean is in `docs/rules.md`. A section named in quotes
+is found by the map in the root file; "appendix, item N" is in
+`docs/origins.md`.
 
 Events and jobs share one file because they share one mechanics:
 at-least-once delivery, an idempotent receiver, a payload version, leaving
@@ -204,14 +203,14 @@ are reordered — and a test will not see it while the order matches.
 if order is needed, that is one subscriber or a process (saga) with its own
 state, not two subscribers with an agreement.
 
-**An event chain is finite.** `[taken on faith]`
-Subscriber A publishes an event B subscribes to, and B publishes one A
-subscribes to: a storm without a single exception. **Checked by:** the graph
-of declared `emits:` (above) is checked for cycles in CI; in the dispatcher,
-a causation depth with a hard limit; an event carries `correlation_id` and
-`causation_id` ("observability"); exceeding the limit is a milestone and a
-dead-letter with the reason "depth". **Trigger condition:** from the second
-module that publishes events; in one module a cycle is visible by eye.
+**An event chain is finite.** `[taken on faith]` Subscriber A publishes an
+event B subscribes to, and B publishes one A subscribes to: a storm without a
+single exception. **Checked by:** the graph of declared `emits:` (above) is
+checked for cycles in CI; in the dispatcher, a causation depth with a hard
+limit; an event carries `correlation_id` and `causation_id` ("observability");
+exceeding the limit is a milestone and a dead-letter with the reason "depth".
+**Trigger condition:** from the second module that publishes events; in one
+module a cycle is visible by eye.
 
 **One subscriber's failure is not the others' failure.** `[taken on faith]`
 Shared delivery to all subscribers means a broken statistics listener blocks
@@ -353,10 +352,10 @@ never.
   subscribers — for the catalogue and the future second module. That is not the
   "catalogue of noise": the set is closed by the enum and held by the test, so
   it cannot grow by habit;
-- **a broker outside the database** — not before the in-database queue hits
-  a measured limit ("measurements") or a reader with no access to our
-  database — another system or service —
-  appears; the choice is an ADR by stack, not here;
+- **a broker outside the database** — not before the in-database queue hits a
+  measured limit ("measurements") or a reader with no access to our database —
+  another system or service — appears; the choice is an ADR by stack, not
+  here;
 - **a saga / process manager** — from the first use case that waits for events
   from two modules and must undo the first, already committed, when the second
   fails. Undoing is a compensating action of its own; it can fail too, and then

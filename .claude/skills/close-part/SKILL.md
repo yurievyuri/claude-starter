@@ -38,6 +38,7 @@ test run.
 
 ## Report
 
-Name what was checked, not what was inferred: "verified X, did not verify
-Y, Y is covered by Z". A gate that was not run is not claimed. If the live
-run was impossible here, the part is not closed — say what is missing.
+Name which files of rules were read for this part, and what was checked, not
+what was inferred: "verified X, did not verify Y, Y is covered by Z". A gate
+that was not run is not claimed. If the live run was impossible here, the part
+is not closed — say what is missing.

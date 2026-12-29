@@ -10,7 +10,8 @@ trap 'rm -rf "$TMP"' EXIT
 FAILED=0
 
 fresh() { rm -rf "$TMP/c"; mkdir "$TMP/c"; cp -r "$SRC/CLAUDE.starter.md" \
-  "$SRC/README.md" "$SRC/CHANGELOG.md" "$SRC/CONTRIBUTING.md" "$SRC/docs" "$SRC/scripts" "$TMP/c/"; }
+  "$SRC/README.md" "$SRC/CHANGELOG.md" "$SRC/CONTRIBUTING.md" "$SRC/docs" "$SRC/scripts" "$TMP/c/"
+  mkdir "$TMP/c/.claude"; cp -r "$SRC/.claude/rules" "$TMP/c/.claude/"; }
 
 # expect <name> <exit-code> <message-substring>
 expect() {
@@ -25,18 +26,45 @@ expect() {
 
 fresh; expect "clean copy passes" 0 "0 errors"
 
-fresh; sed -i.bak 's/^## 17\. Debt/## Debt/' "$TMP/c/CLAUDE.starter.md"
+fresh; sed -i.bak 's/^# 17\. Debt/# Debt/' "$TMP/c/docs/debt.md"
 expect "missing section" 1 "section 17 is missing"
 
-fresh; sed -i.bak 's/(appendix, item 1)\./(appendix, item 41)./' "$TMP/c/CLAUDE.starter.md"
+fresh; sed -i.bak '/^| 17 · /s/`docs\/debt\.md`/`docs\/stacks.md`/' "$TMP/c/CLAUDE.starter.md"
+expect "the map leads to another file" 1 "the map does not lead section 17"
+
+fresh; sed -i.bak 's/^- \*\*Fix the class, not the case/- **Fix the case, not the class/' \
+  "$TMP/c/CLAUDE.starter.md"
+expect "a name in the root without a rule" 1 "no rule named 'Fix the case"
+
+fresh; sed -i.bak '/^- Secrets come only from/d' "$TMP/c/.claude/rules/configuration.md"
+expect "a rule missing from its list" 1 "is not in the list"
+
+fresh; sed -i.bak '/^  - "/d' "$TMP/c/.claude/rules/tests.md"
+expect "a list without paths" 1 "the list would load in every session"
+
+fresh; mkdir -p "$TMP/c/lib/orders"; echo x > "$TMP/c/lib/orders/a"
+printf '# Structure\n' > "$TMP/c/docs/structure.md"
+expect "a list whose paths match nothing (warning)" 0 "rules/oop.md:1: its paths match no file"
+mkdir -p "$TMP/c/src/Orders/Domain"; echo x > "$TMP/c/src/Orders/Domain/a"
+if python3 "$TMP/c/scripts/lint-rules.py" "$TMP/c" 2>&1 \
+    | grep -qE "rules/(oop|model)\.md:1: its paths"; then
+  echo "FAIL: a list whose paths match is not reported"; FAILED=1
+else
+  echo "ok:   a list whose paths match is not reported"
+fi
+
+fresh; for i in $(seq 100); do printf '\nText %s.\n' "$i" >> "$TMP/c/CLAUDE.starter.md"; done
+expect "an oversized root (warning)" 0 "over the threshold of 200"
+
+fresh; sed -i.bak 's/(appendix, item 1)\./(appendix, item 41)./' "$TMP/c/docs/architecture-rules.md"
 expect "dangling appendix reference" 1 "appendix item 41 does not exist"
 
 fresh; sed -i.bak 's/^- Health is a route, not a guess$/- Health is a road, not a guess/' \
-  "$TMP/c/CLAUDE.starter.md"
+  "$TMP/c/.claude/rules/observability.md"
 expect "pointer name without a rule" 1 "no rule named 'Health is a road"
 
 fresh; printf '# x\n' > "$TMP/c/docs/stray.md"
-expect "docs file outside the table" 1 "no entry in the root's document table"
+expect "docs file outside the table" 1 "no entry in the document table"
 
 fresh; printf '\n%0100d\n' 0 >> "$TMP/c/docs/users.md"
 expect "over-wide line" 1 "wide (limit 84)"
@@ -45,7 +73,7 @@ fresh; printf '\n\xd0\x9f\xd1\x80\xd0\xb8\xd0\xb2\xd0\xb5\xd1\x82\n' >> "$TMP/c/
 expect "non-English text" 1 "Cyrillic text"
 
 fresh; sed -i.bak 's/^- \[ \] modules with inward/- [x] modules with inward/' \
-  "$TMP/c/CLAUDE.starter.md"
+  "$TMP/c/docs/checklists.md"
 expect "a ticked checklist item passes" 0 "0 errors"
 
 fresh; mkdir -p "$TMP/c/docs/adr"

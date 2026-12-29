@@ -2,11 +2,11 @@
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-Moved out of the root rules file: the root keeps the rule names and a link
-here. Checks, limits and tags are here; **what `[verified]`, `[inherited]`,
-`[taken on faith]` mean and how they are promoted is in the root file's
-header**. References like "section" and "appendix, item N" point there too,
-as do the checklists and the non-compliance table.
+The names of these rules are in `.claude/rules/database.md`: Claude Code loads
+that list when it opens such code. What the tags `[verified]`, `[inherited]`
+and `[taken on faith]` mean is in `docs/rules.md`. A section named in quotes
+is found by the map in the root file; "appendix, item N" is in
+`docs/origins.md`.
 
 
 **The database is an infrastructure detail, not the centre of the system.**
@@ -53,10 +53,10 @@ jitter, and only on top of idempotency ("transactions"). What is repeated is the
 whole local transaction with the decisions made in it, and never the external
 call made before it.
 
-**Parameterised queries only.** `[taken on faith]`
-SQL concatenation is forbidden without exceptions; dynamic identifiers go by
-allow-list. The application role has no DDL ("security"); DDL belongs to a
-separate migrations account the service does not have at runtime.
+**Parameterised queries only.** `[taken on faith]` SQL concatenation is
+forbidden without exceptions; dynamic identifiers go by allow-list. The
+application role has no DDL ("security"); DDL belongs to a separate migrations
+account the service does not have at runtime.
 
 **The schema changes by migrations, forward and one at a time.**
 `[taken on faith]` Editing an applied migration is forbidden — only a new one;

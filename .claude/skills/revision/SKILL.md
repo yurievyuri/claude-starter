@@ -5,10 +5,9 @@ description: Run the calendar revision of the rules - the five-item pass over ta
 
 # Calendar revision
 
-The rule is in the root's "documentation" section: the revision runs at
-least once a quarter, has one named keeper and goes by a list, not by
-rereading. It takes about an hour
-and is not a review of the whole file.
+The rule is in `docs/documentation.md`: the revision runs at least once a
+quarter, has one named keeper and goes by a list, not by rereading. It takes
+about an hour and is not a review of the whole file.
 
 Start with `python3 scripts/lint-rules.py` and note the root's line count.
 
@@ -25,9 +24,11 @@ Start with `python3 scripts/lint-rules.py` and note the root's line count.
 3. **Uncheckable rules against today's tools.** The stack is chosen and
    linters exist: which rules can now get a check? List them.
 4. **Dead rules.** Whose damage is no longer possible — the stack left, the
-   subsystem is gone? Delete them, with one line in `docs/findings.md`. Do
-   not move dead rules to `docs/`.
-5. **Weight and drift.** The root's size against the threshold; the number
+   subsystem is gone? Delete them, with one line in `docs/findings.md`. The
+   text goes from `docs/`, the name from `.claude/rules/`, the line from the
+   root if there is one.
+5. **Weight and drift.** The root's size against the threshold of 200 lines;
+   do the paths in `.claude/rules/` still match the code; the number
    of questions in the last cold review against the one before.
 
 Then the calendar the keeper runs: restore-from-backup check, contract run

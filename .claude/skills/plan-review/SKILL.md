@@ -33,10 +33,10 @@ angles is yours to run in this conversation.
 1. **Against the brief** — every question is closed or named as blocking.
    Run it in a separate context that did not see the plan being written
    (a subagent given only the brief and the plan), or hand it to a person.
-2. **Against the rules, cold** — run `/cold-review full <capability>`. Do
+2. **Against the rules, cold** — run `scripts/cold-review.sh full <capability>`. Do
    not read the package yourself and do not answer the reviewer's
    questions. Which rules the plan violates; each violation is removed or
-   recorded in the root's non-compliance table.
+   recorded in `docs/non-compliance.md`.
 3. **As the adversary** — what cannot be bolted on later, what costs more
    than it looks, where else this shape occurs. Separate context again.
 

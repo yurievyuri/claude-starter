@@ -19,12 +19,12 @@ The canon is this repository. Any mirror (a project knowledge base, a
 chat context) lags until it is re-uploaded by hand; where they differ, the
 repository is right.
 
-Composition: the root (header, sections 0–18, checklists, appendix,
-non-compliance table) and `docs/` — the sections moved out (`database`,
-`observability`, `presentation`, `configuration`, `security`, `users`,
-`api-contract`, `workflow`, `ready-made`, `tests`, `events`), `stacks`,
-`measurements`, `practices`, `debt`, `cold-review*`. In the root, a
-moved-out section keeps its rule names and a link.
+Composition, by how often a text is needed: the root (what every session
+needs and the map), `.claude/rules/` (the names of the rules, loaded by the
+path of the opened file) and `docs/` (the full text of sections 0–18, the
+checklists, the appendix `origins`, `non-compliance`, `stacks`, `practices`,
+`cold-review*`). How the three fit together is in `docs/rules.md`. A rule is
+changed in `docs/`; its name in the list and in the root follows.
 
 **Before an edit, the file is reread**: a version held from the middle of a
 conversation goes stale after every replacement, and an edit from memory
@@ -60,9 +60,9 @@ removed.
 ## The trade: before the rule's text, not after
 
 Before writing the wording — one line with four answers:
-**damage · check · limit · what leaves in exchange**. The place (the root or
-`docs/`) is named in the same line: details go to `docs/`, the root gets a
-line with a link.
+**damage · check · limit · what leaves in exchange**. The place is named in the same
+line: the text goes to `docs/`, the name to its list in `.claude/rules/`; the
+root gets a line only for what every session needs.
 
 Declining the trade is allowed, but it is said out loud with the reason and
 goes into the count: "the root grew by N lines, there was no trade". A ban
@@ -71,11 +71,10 @@ nobody mentions is bypassed unnoticed; a named one is visible.
 ## Session limit
 
 Edits in one conversation pile up, and the file stops being held in one
-reading: the last big additions produced two contradictions each. So
-**every three or four edits** — an integrity check and the root's size said
-out loud against the threshold of 1200 lines. If the threshold is crossed,
-the next request starts with a deletion pass over dead rules, not with a new
-edit.
+reading: the last big additions produced two contradictions each. So **every
+three or four edits** — an integrity check and the root's size said out loud
+against the threshold of 200 lines. If the threshold is crossed, the next
+request starts with a deletion pass over dead rules, not with a new edit.
 
 ## Editing and checking
 
@@ -84,13 +83,13 @@ References go by section name ("database", "tests"), not by number. Line
 width up to 84 characters, except tables, checklists and the header.
 
 Integrity check after an edit: `python3 scripts/lint-rules.py` — appendix
-items are all used and all exist, `docs/` paths are in the document table,
-sections 0–18 are in place, pointer names match the rules in `docs/`, no
-long lines, no triple blank lines. CI runs the same script and
-`scripts/test-lint-rules.sh`, which plants defects to prove the linter still
-catches them; a new linter check gets a planted defect there. What the
-linter does not check — whether a rule's check and limit are real — is the
-review's job. Numbers quoted about the document come from
+items are all used and all exist, every file in `docs/` is in the document
+table, sections 0–18 are in place, the names in the root and `.claude/rules/`
+match the rules in `docs/` both ways, no long lines, no triple blank lines. CI
+runs the same script and `scripts/test-lint-rules.sh`, which plants defects to
+prove the linter still catches them; a new linter check gets a planted defect
+there. What the linter does not check — whether a rule's check and limit are
+real — is the review's job. Numbers quoted about the document come from
 `python3 scripts/lint-rules.py --stats`, not from counting by hand.
 
 Run `git config core.hooksPath .githooks` once per clone: the pre-push hook

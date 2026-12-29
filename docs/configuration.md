@@ -2,11 +2,11 @@
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-Moved out of the root rules file: the root keeps the rule names and a link
-here. Checks, limits and tags are here; **what `[verified]`, `[inherited]`,
-`[taken on faith]` mean and how they are promoted is in the root file's
-header**. References like "section" and "appendix, item N" point there too,
-as do the checklists and the non-compliance table.
+The names of these rules are in `.claude/rules/configuration.md`: Claude Code
+loads that list when it opens such code. What the tags `[verified]`,
+`[inherited]` and `[taken on faith]` mean is in `docs/rules.md`. A section
+named in quotes is found by the map in the root file; "appendix, item N" is in
+`docs/origins.md`.
 
 
 **There are two kinds of settings, and they must not be confused.**
@@ -92,18 +92,17 @@ difference is configuration. **Checked by:** the deploy to production takes the
 artifact by the digest that passed staging, and refuses any other.
 
 **Infrastructure is brought up by code, not by hand in a console.**
-`[taken on faith]` *Applies if the project is deployed anywhere — a cloud,
-a managed service or a server of your own; delete it only for a library or
-a tool that is never deployed.* What was clicked together in a console or
-typed into a server by hand is not
-reproducible, not reviewable and lives in the clicker's head — the same as
-files spread across the system ("one capability"), only more expensive: the
-second environment is assembled by hand and silently differs from the
-first. The environment description is in the repository, applied by a
-command, and changes go through the usual review; a manual edit of the
-production environment is an incident, not a practice, and the description
-is brought in line afterwards. The environment state is shared and
-protected, not on someone's laptop.
+`[taken on faith]` *Applies if the project is deployed anywhere — a cloud, a
+managed service or a server of your own; delete it only for a library or a
+tool that is never deployed.* What was clicked together in a console or typed
+into a server by hand is not reproducible, not reviewable and lives in the
+clicker's head — the same as files spread across the system ("one
+capability"), only more expensive: the second environment is assembled by hand
+and silently differs from the first. The environment description is in the
+repository, applied by a command, and changes go through the usual review; a
+manual edit of the production environment is an incident, not a practice, and
+the description is brought in line afterwards. The environment state is shared
+and protected, not on someone's laptop.
 
 **The target machine is declared in numbers, and the check runs on it.**
 `[taken on faith]` Hardware found out after design is found out by failure:

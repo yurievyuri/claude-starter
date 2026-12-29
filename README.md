@@ -16,7 +16,7 @@ whether projects built on it go better.
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-**Current version:** 0.5.1, 29 December 2026. See [what changed](CHANGELOG.md)
+**Current version:** 0.6.0, 29 December 2026. See [what changed](CHANGELOG.md)
 and [how to change a rule](CONTRIBUTING.md).
 
 ## What changes in a rule
@@ -27,9 +27,8 @@ and [how to change a rule](CONTRIBUTING.md).
 | Module boundaries | Keep the domain independent of infrastructure. | **A module boundary is held by a check, not by an agreement.** Dependencies point inward only, and a violation fails the work before merge: the compiler, or an architecture linter in CI. |
 | Tests | Write tests first. | **Red before green, and the red must be seen.** A test that never failed may have copied the mistake of existing behaviour. |
 
-The right-hand column is shortened from [the rules](CLAUDE.starter.md) and
-[`docs/`](docs/). Each rule also carries an origin tag, so you know how
-expensive it is to argue with:
+The right-hand column is shortened from [`docs/`](docs/). Each rule also
+carries an origin tag, so you know how expensive it is to argue with:
 
 | Tag | Where the rule comes from |
 |---|---|
@@ -50,16 +49,17 @@ Claude Code.
    claude-starter/scripts/adopt.sh your-project
    ```
 
-   It copies the rules as `CLAUDE.md`, the `docs/` folder, two scripts, the
-   skills and the two licence notices, and writes the version of the rules
-   at the top of `CLAUDE.md`. It overwrites nothing: if one of those
-   files already exists, it stops before copying anything.
+   It copies the main file as `CLAUDE.md`, the `docs/` folder, the rule lists
+   in `.claude/rules/`, two scripts, the skills and the two licence notices,
+   and writes the version of the rules at the top of `CLAUDE.md`. It
+   overwrites nothing: if one of those files already exists, it stops before
+   copying anything.
 
 2. Open your project in Claude Code and call the `start-project` skill. It
    asks for your stack, records it, keeps your columns in
-   [the table of tools](docs/stacks.md) and walks through "Step
-   zero" and then "Before the first line": six items, about half a day by our
-   estimate, not counting "Step zero".
+   [the table of tools](docs/stacks.md), points the rule lists at your folders and
+   walks through "Step zero" and then "Before the first line": six items, about
+   half a day by our estimate, not counting "Step zero".
 
 3. Add the document linter to your CI:
 
@@ -67,8 +67,8 @@ Claude Code.
    python3 scripts/lint-rules.py
    ```
 
-Without Claude Code, do step 2 by hand: the root file has a "Step zero" and
-a "Before the first line" checklist.
+Without Claude Code, do step 2 by hand: ["Step zero" and "Before the first
+line"](docs/checklists.md) are checklists.
 
 ### Move to a newer version
 
@@ -91,8 +91,9 @@ by this diff, keep our deletions and edits".
 
 | Part | What it is |
 |---|---|
-| [`CLAUDE.starter.md`](CLAUDE.starter.md) | The rules: 19 sections from language to measurements, checklists for four stages, an appendix of 18 incidents from earlier projects, and a table of the rules that are knowingly not met |
-| [`docs/`](docs/) | The longer sections, moved out of the root: database, observability, output, configuration, security, users, the external contract, workflow, ready-made solutions, tests, events and jobs |
+| [`CLAUDE.starter.md`](CLAUDE.starter.md) | The main file, 116 lines, loaded in every session: the rules that are broken first and a map of the rest |
+| [`.claude/rules/`](.claude/rules/) | 18 short lists of rule names. Claude Code loads a list when it opens a file of that kind: a migration, a test, a domain class |
+| [`docs/`](docs/) | The full text of the rules in 19 sections, from language to measurements, plus events and jobs; checklists for four stages; 18 incidents from earlier projects; a table of the rules that are knowingly not met |
 | [`docs/stacks.md`](docs/stacks.md) | Suggested tools for the named checks in PHP, TypeScript, Python and Rust. Most names were checked at the source on 28 December 2026; the file lists those written from memory. A dash says that no stock tool was found |
 | [`.claude/skills/`](.claude/skills/) | Six skills, listed below |
 | [`scripts/lint-rules.py`](scripts/lint-rules.py) | The linter for the rules themselves |
@@ -114,14 +115,14 @@ rules](docs/workflow.md):
 
 ## Claude Starter: facts and figures
 
-Checked on 29 December 2026, version 0.5.1.
+Checked on 29 December 2026, version 0.6.0.
 
 - **What it is:** Claude Starter is a free set of engineering rules for Claude
   Code, written by [Yura Yurev](https://yurev.uk/). The texts are under
   CC BY 4.0, the scripts under MIT.
-- **Size:** the main file, `CLAUDE.starter.md`, has 1,134 lines and loads in
-  every Claude Code session. Longer rule texts sit in `docs/` and are read when
-  needed.
+- **Size:** the main file, `CLAUDE.starter.md`, has 116 lines and loads in every
+  Claude Code session. Lists of rule names load by the path of the opened file.
+  The full text of the rules, about 2,700 lines in `docs/`, is read in parts.
 - **What it needs:** Python 3, bash and git. The skills and the cold review
   also need Claude Code.
 - **Stacks:** Claude Starter names a tool for its checks in PHP, TypeScript,
@@ -164,17 +165,19 @@ The third command runs only in a clone of this repository, not in your
 project. It has been run on Linux only.
 
 The linter fails on a missing section, a reference to an appendix item that
-doesn't exist, a rule name in the root with no rule behind it in `docs/`, a
+doesn't exist, a rule name in the main file or in a list with no rule behind it
+in `docs/`, a rule that its list doesn't name, a list without paths, a
 `docs/` file missing from the document table, a line wider than 84 characters,
 Cyrillic text (other languages are not detected), a missing author line, an
 origin tag split across two lines, a `[verified]` tag while `docs/findings.md`
 holds no dated incident, and, in this repository, a version here that differs
-from the changelog. It warns when the root grows past 1200 lines and when a
-rule has no origin tag.
+from the changelog. It warns when the main file grows past 200 lines, when
+a rule has no origin tag and, in a project with a `docs/structure.md`, when the
+paths of a list match no file.
 
-The test plants those defects, except an oversized root, in a copy and fails
-if the linter lets one through. Neither script can tell whether a rule's check
-is real or its limit is honest. That is what review is for.
+The test plants those defects in a copy and fails if the linter lets one
+through. Neither script can tell whether a rule's check is real or its limit
+is honest. That is what review is for.
 
 In your project, the documents you write yourself, such as briefs, plans and
 findings, are only checked for Cyrillic text and for a place in the
@@ -187,10 +190,10 @@ The counts on 29 December 2026, from `lint-rules.py --stats`:
 
 | What was counted | Number |
 |---|---|
-| Rule paragraphs that carry an origin tag | 166 |
+| Rule paragraphs that carry an origin tag | 167 |
 | of them `[inherited]` from two earlier projects | 54 |
-| of them `[taken on faith]` | 112 |
-| Explicit "checked by" markers | 66 |
+| of them `[taken on faith]` | 113 |
+| Explicit "checked by" markers | 67 |
 
 Of the six skills, only `start-project` has been run: three times, on an
 empty project with Claude Code 2.1.358, and not in full. Its step "before
@@ -220,8 +223,9 @@ reading was.
 
 - **A script or a prototype you will throw away.** The "Before the
   first line" checklist alone takes about half a day.
-- **A team that wants a short rule file.** The root alone is over a thousand
-  lines, and most rule texts sit in `docs/` on top of that.
+- **A team that wants few rules.** The main file is short, but the full set in
+  `docs/` is about 2,700 lines, and before a change the rules it touches have to
+  be read there.
 - **A project whose working language isn't English.** The rules require
   code, commits and working documents in English.
 - **A stack outside PHP, TypeScript, Python and Rust** still works, but you
@@ -229,14 +233,19 @@ reading was.
 
 ## Questions before you adopt it
 
-**Isn't a `CLAUDE.md` of over a thousand lines too long?**
-It is longer than Anthropic advises. [The Claude Code
+**Won't so many rules fill the context?**
+Not all at once. [The Claude Code
 documentation](https://code.claude.com/docs/en/memory) says to aim for under
-200 lines per file, because a longer one takes up more context and is followed
-less well. At about 65,000 characters, this one also passes the 40,000 at
-which Claude Code shows a size warning with a 200K context window. The
-`start-project` skill deletes the rules your project doesn't need, but we
-haven't measured how short the file gets.
+200 lines per `CLAUDE.md`, because a longer one takes up more context and is
+followed less well. The main file here has 116. We checked in Claude Code that
+a list loads only when a matching file is opened. We haven't measured whether
+the rules are followed better than in the single file of over a thousand lines
+that came before version 0.6.0.
+
+**What if my folders are named differently?**
+Change the paths at the top of the files in `.claude/rules/`. They assume
+`src/<Module>/Domain`, `Application`, `Infrastructure` and `Presentation`. A
+list whose path matches nothing never loads.
 
 **Can I take only a few rules?**
 Yes. Copy each one with its check and its limit, and credit the author. Leave
@@ -254,33 +263,44 @@ anything else in real work.
 ## Start with one step
 
 Run `scripts/adopt.sh` on an empty folder and read the "Before the first
-line" checklist in the `CLAUDE.md` it creates. Six items tell you whether
+line" list in the `docs/checklists.md` it creates. Six items tell you whether
 the rest is worth your half day. Nothing in your existing projects changes.
 
 ## Layout
 
 ```
-CLAUDE.starter.md            the rules; becomes CLAUDE.md in your project
+CLAUDE.starter.md            the main file; becomes CLAUDE.md in your project
 CLAUDE.md                    instructions for editing this repository
 CONTRIBUTING.md              how a rule is added, changed or deleted
 CHANGELOG.md
-docs/
-  database.md                sections moved out of the root; the root keeps
-  observability.md           the rule names and a link
+docs/                        the full text of the rules
+  rules.md                   how a rule is written, tagged, found and deleted
+  checklists.md              what must be ready before each stage
+  language.md
+  architecture-rules.md
+  one-capability.md
+  events.md                  events and jobs, the port contract suite
+  model.md
+  transactions.md
+  database.md
+  observability.md
   presentation.md
+  oop.md
+  ready-made.md
+  tests.md
   configuration.md
   security.md
   users.md
   api-contract.md
   workflow.md
-  ready-made.md
-  tests.md
-  events.md                  events and jobs, the port contract suite
-  stacks.md                  which tool performs each check, per stack
+  documentation.md
+  debt.md                    two rules and the debt register
   measurements.md            how to run an experiment on the environment
+  origins.md                 the incidents the inherited rules come from
+  non-compliance.md          the rules that are knowingly not met
+  stacks.md                  which tool performs each check, per stack
   practices.md               the executor's working practices, tool traps
   verification-without-ritual.md   a one-page digest of the verification rules
-  debt.md                    the debt register
   cold-review.md             the procedure
   cold-review-handoff.md     the text handed to the cold reader
   cold-review-log.md         what the reviews found
@@ -290,6 +310,7 @@ scripts/
   adopt.sh                   copies the rules into a project
   cold-review.sh             headless cold review runner
 .claude/
+  rules/                     lists of rule names, loaded by the opened file
   skills/                    the six skills
   commands/cold-review.md
 .github/workflows/lint-rules.yml

@@ -8,4 +8,5 @@ When editing the rules here, follow @CONTRIBUTING.md and use the
 every edit; CI runs the same check.
 
 Do not apply the code rules of `CLAUDE.starter.md` to this repository —
-there is no application code here.
+there is no application code here. The lists in `.claude/rules/` may load
+when you open `README.md` or `CHANGELOG.md`; they are the product too.

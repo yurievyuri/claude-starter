@@ -2,11 +2,11 @@
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-Moved out of the root rules file: the root keeps the rule names and a link
-here. Checks, limits and tags are here; **what `[verified]`, `[inherited]`,
-`[taken on faith]` mean and how they are promoted is in the root file's
-header**. References like "section" and "appendix, item N" point there too,
-as do the checklists and the non-compliance table.
+The names of these rules are in `.claude/rules/observability.md`: Claude Code
+loads that list when it opens such code. What the tags `[verified]`,
+`[inherited]` and `[taken on faith]` mean is in `docs/rules.md`. A section
+named in quotes is found by the map in the root file; "appendix, item N" is in
+`docs/origins.md`.
 
 
 **Cross-cutting facilities are laid down on day one.** `[inherited]`
@@ -14,7 +14,7 @@ Logging, notifications, metrics, `correlation_id` are the foundation, not a
 decoration of the finished thing: a tool that does not exist when the code
 is written will not be in that code. Metrics, like the log, have
 **one entry point — a port** (`[taken on faith]`, the same linter); the
-first users of the port are the queue metrics ("one capability"), so the port is
+first users of the port are the queue metrics (`docs/events.md`), so the port is
 set up with the first metric, not with the dashboard.
 
 **Logging goes through the standard interface.** `[inherited]` Code depends on
@@ -63,7 +63,7 @@ port with a "to the log" implementation for the development period — otherwise
 the code grows `TODO: notify`. `Notifier` is the last mile shared by the two
 kinds below: an alert to an engineer and a message to a user both reach a person
 through it; what differs is what triggers them. A message to a user is sent
-outside the transaction, through the queue ("one capability"): the first real
+outside the transaction, through the queue (`docs/events.md`): the first real
 one is the first work a response must not wait for, so the queue port appears
 with it (`docs/events.md`), and until then `Notifier` writes the message's key
 to the log — not its text and not the recipient. An alert does not take the
@@ -146,7 +146,7 @@ age of the oldest job and dead-letter, per lane (`docs/events.md`).
 
 **The chain does not break at a process boundary.** `[taken on faith]`
 `correlation_id` is born at the entry (above) — this is about it surviving
-boundaries: a queue job carries it in the payload ("one capability"), an
+boundaries: a queue job carries it in the payload (`docs/events.md`), an
 outgoing call in a header, a scheduled job spawns its own and records the
 reason for the run. The chain breaks precisely at these seams and
 unnoticeably: the records exist, there is nothing to link them with, and the
@@ -194,13 +194,12 @@ vendor becomes an edit across the whole code.
   not fail the operation (above).
 
 **Spend is a metric with a ceiling, not a bill at month end.**
-`[taken on faith]` *Applies if resources or calls are paid.* Where capacity
-is elastic, a mistake does not hit the hardware but buys itself a
-continuation: a retry loop, a queue storm or a forgotten cache bypass spend
-money exactly until someone looks at the bill. So: spend and the number of
-paid calls are metrics; the threshold is a share of the budget, by the same
-rule as for load ("external contract"); a paid call has a rate limit like
-any other ("users").
+`[taken on faith]` *Applies if resources or calls are paid.* Where capacity is
+elastic, a mistake does not hit the hardware but buys itself a continuation: a
+retry loop, a queue storm or a forgotten cache bypass spend money exactly
+until someone looks at the bill. So: spend and the number of paid calls are
+metrics; the threshold is a share of the budget, by the same rule as for load
+("external contract"); a paid call has a rate limit like any other ("users").
 A ceiling learned of from the bill is not a ceiling.
 
 **Health is a route, not a guess.** `[inherited]` "Alive" and "ready to

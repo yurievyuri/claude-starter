@@ -4,7 +4,7 @@
 Questions about the rules and proposed edits go there too.*
 
 The procedure for the rule "clarity is checked by a reader without history"
-(root file, "documentation"). Here is how to run it; there is why and when.
+("documentation"). Here is how to run it; there is why and when.
 
 ## Two subjects of review
 
@@ -37,20 +37,20 @@ ready.
 
 ## Package
 
-**For a document:** the root file and `docs/`, **except
+**For a document:** the root file, `.claude/rules/` and `docs/`, **except
 `cold-review-log.md`** — past findings would anchor the reader, and the
 number would stop being comparable between reviews.
 
-**For a task:** the root rules file and `docs/`, except the log, as for a
-document — the text of most rules is there, not in the root;
+**For a task:** the root rules file, `.claude/rules/` and `docs/`, except the
+log, as for a document — the text of most rules is there, not in the root;
 `docs/brief-<capability>.md` and `docs/plan-<capability>.md`, or the one ADR
 that holds both ("workflow"), given to the script by its path — the subject of
-the review; `docs/capabilities.md` and `docs/structure.md` — otherwise it is not
-visible that the capability already exists and is sprawling; `docs/prior-art.md`
-— otherwise the reviewer will propose what was already looked at and rejected;
-the ADRs the plan cites. Nothing else. "`docs/`" here is every `docs/*.md`
-except the log and the briefs and plans of other capabilities, so
-`docs/architecture.md` is in it.
+the review; `docs/capabilities.md` and `docs/structure.md` — otherwise it is
+not visible that the capability already exists and is sprawling;
+`docs/prior-art.md` — otherwise the reviewer will propose what was already
+looked at and rejected; the ADRs the plan cites. Nothing else. "`docs/`" here
+is every `docs/*.md` except the log and the briefs and plans of other
+capabilities, so `docs/architecture.md` is in it.
 
 The ready text to hand to the reader is `docs/cold-review-handoff.md`: the
 package, the role and the response format in one file, handed over together
@@ -61,15 +61,14 @@ with the package.
 `/cold-review full|min [capability]` (a wrapper around
 `scripts/cold-review.sh`; needs the Claude Code CLI installed). The script
 starts a **fresh headless context** in an empty directory — coldness is a
-property of the process boundary, and an empty directory keeps the
-project's own instruction files out of it; the text for the reader comes
-from the handoff file. For a reader the script cannot start — a person, a
-model of another vendor — `COLD_REVIEW_PACKAGE=out.md scripts/cold-review.sh
-full` writes the same text and package to one file and runs nothing; with
-a path that ends in `/` it writes a folder instead — the reader text as
-`README.md` and the files at their paths — to publish as a branch of its
-own and hand over as a link. The answer is saved to
-`docs/cold-review-runs/` by hand.
+property of the process boundary, and an empty directory keeps the project's
+own instruction files out of it; the text for the reader comes from the
+handoff file. For a reader the script cannot start — a person, a model of
+another vendor — `COLD_REVIEW_PACKAGE=out.md scripts/cold-review.sh full`
+writes the same text and package to one file and runs nothing; with a path
+that ends in `/` it writes a folder instead — the reader text as `README.md`
+and the files at their paths — to publish as a branch of its own and hand over
+as a link. The answer is saved to `docs/cold-review-runs/` by hand.
 
 Two modes, and they measure different things:
 
@@ -82,12 +81,11 @@ Two modes, and they measure different things:
 
 Numbers are comparable only within one mode and one kind of reader: the log
 records `mode` and `reviewer: model|human`. A model reader is cold to our
-history but not empty — general practice lets it fill in meaning where a
-human newcomer would stumble, so the model number is a lower bound on
-unclarity. Raw run output goes to `docs/cold-review-runs/`; a curated entry
-is carried into the log. The verdict on findings is not automated: a system
-that marks its own check as passed is the "killed 53 of 53" report (root
-file, appendix, item 7).
+history but not empty — general practice lets it fill in meaning where a human
+newcomer would stumble, so the model number is a lower bound on unclarity. Raw
+run output goes to `docs/cold-review-runs/`; a curated entry is carried into
+the log. The verdict on findings is not automated: a system that marks its own
+check as passed is the "killed 53 of 53" report (appendix, item 7).
 
 The package is assembled **before** the review and is not topped up along
 the way. If something was missing from it, that is a finding, not a reason

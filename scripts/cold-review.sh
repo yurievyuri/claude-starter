@@ -44,7 +44,8 @@ if [[ -z "$FEATURE" ]]; then
   if [[ "$MODE" == "full" ]]; then
     FILES=("$ROOT")
     while IFS= read -r f; do FILES+=("$f"); done \
-      < <(find docs -maxdepth 1 -name '*.md' ! -name 'cold-review-log.md' | sort)
+      < <(find .claude/rules -name '*.md' 2>/dev/null | sort
+          find docs -maxdepth 1 -name '*.md' ! -name 'cold-review-log.md' | sort)
   else
     FILES=("$ROOT")
   fi
@@ -60,7 +61,8 @@ else
   if [[ "$MODE" == "full" ]]; then
     FILES=("$ROOT")
     while IFS= read -r f; do FILES+=("$f"); done \
-      < <(find docs -maxdepth 1 -name '*.md' ! -name 'cold-review-log.md' \
+      < <(find .claude/rules -name '*.md' 2>/dev/null | sort
+          find docs -maxdepth 1 -name '*.md' ! -name 'cold-review-log.md' \
             ! -name 'brief-*' ! -name 'plan-*' | sort)
     FILES+=("${TASK[@]}")
     # The ADRs the plan cites travel with it.
@@ -106,8 +108,8 @@ if [[ "${COLD_REVIEW_PACKAGE:-}" == */ ]]; then
     echo "# Instructions for the reader"
     echo
     echo "The attached files are every other file in this folder, ${#FILES[@]}"
-    echo "in all: \`$ROOT\` and \`docs/\`. Read each of them in full before"
-    echo "you answer. Do not look outside this folder: no other branch, no"
+    echo "in all: \`$ROOT\`, \`.claude/rules/\` and \`docs/\`. Read each of them in full"
+    echo "before you answer. Do not look outside this folder: no other branch, no"
     echo "history, no web search."
     printf '%s\n' "$PROMPT"
   } > "$DIR/README.md"

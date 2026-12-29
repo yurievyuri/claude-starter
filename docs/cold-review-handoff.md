@@ -6,12 +6,12 @@
 
 1. Open **a new conversation outside the project** or an incognito one —
    inside the project the review will not be cold.
-2. Attach the package: the root rules file — the subject of the review —
-   and every file in `docs/` **except** the log `cold-review-log.md`: the
-   root links into `docs/`, and without the files the links cannot be
-   checked; past findings would anchor the reader. `scripts/cold-review.sh
-   full` assembles exactly this package. For a task the package is in
-   `docs/cold-review.md`.
+2. Attach the package: the root rules file, the name lists in `.claude/rules/`
+   and every file in `docs/` — the subject of the review — **except** the log
+   `cold-review-log.md`: the root links into `docs/`, and without the files
+   the links cannot be checked; past findings would anchor the reader.
+   `scripts/cold-review.sh full` assembles exactly this package. For a task
+   the package is in `docs/cold-review.md`.
 3. Send the matching text below — document or task — as the first message.
    Add nothing else and explain nothing.
 4. **Do not answer** questions along the way — every question is a result.

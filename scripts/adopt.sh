@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Copy the rules into a project: the root as CLAUDE.md, docs/, the two
-# scripts, the skills and the cold-review command. Nothing is overwritten.
+# Copy the rules into a project: the root as CLAUDE.md, docs/, the
+# name lists of .claude/rules/, the two scripts, the skills and the cold-review command. Nothing is overwritten.
 #
 # Usage: scripts/adopt.sh <project-dir>
 set -euo pipefail
@@ -14,6 +14,7 @@ FILES=(scripts/lint-rules.py scripts/cold-review.sh
        .claude/commands/cold-review.md)
 while IFS= read -r f; do FILES+=("$f"); done < <(
   cd "$SRC" && find docs -maxdepth 1 -name '*.md' | sort
+  cd "$SRC" && find .claude/rules -name '*.md' | sort
   cd "$SRC" && find .claude/skills -name SKILL.md | sort)
 
 # Refuse before copying anything, so a failed run leaves no half-set behind.
@@ -58,4 +59,4 @@ done
 } > "$DST/docs/cold-review-log.md"
 
 python3 "$DST/scripts/lint-rules.py" "$DST"
-echo "adopted into $DST - next: the start-project skill, or 'Step zero' in CLAUDE.md"
+echo "adopted into $DST - next: the start-project skill, or 'Step zero' in docs/checklists.md"

@@ -6,6 +6,29 @@ fixes that leave the requirements as they were raise the third. Version 1.0
 comes when a real project has been built on these rules; from then on a
 change that breaks an adopted project raises the first.
 
+## 0.6.0 · 29 December 2026
+
+The main file is 116 lines instead of 1,134. What a rule asks for has not
+changed; where it is found has:
+
+- `CLAUDE.starter.md` keeps the rules every session needs, one or two lines
+  each, and a map of the rest.
+- The full text of every section is in `docs/`. New files: `rules`,
+  `checklists`, `language`, `architecture-rules`, `one-capability`, `model`,
+  `transactions`, `oop`, `documentation`, `origins` (the former appendix) and
+  `non-compliance`.
+- `.claude/rules/` holds the names of the rules by area. Claude Code loads a
+  list when it opens a file on the list's paths; other folder names need other
+  paths, and `start-project` now has a step for that.
+- The threshold of the main file is 200 lines instead of 1,200, the figure
+  that the documentation of Claude Code advises.
+- The linter compares the names in the main file and in the lists with the
+  rules, in both directions.
+
+Moving from an older version: your `CLAUDE.md` holds sections that are now
+files. Copy the new `docs/` files and `.claude/rules/`, carry your own edits
+and deletions into them, then replace `CLAUDE.md`.
+
 ## 0.5.1 · 29 December 2026
 
 - `README.md`: what the rules do between two releases, a block of facts, and
