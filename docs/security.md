@@ -2,11 +2,11 @@
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-Moved out of the root rules file: the root keeps the rule names and a link
-here. Checks, limits and tags are here; **what `[verified]`, `[inherited]`,
-`[taken on faith]` mean and how they are promoted is in the root file's
-header**. References like "section" and "appendix, item N" point there too,
-as do the checklists and the non-compliance table.
+The names of these rules are in `.claude/rules/security.md`: Claude Code loads
+that list when it opens such code. What the tags `[verified]`, `[inherited]`
+and `[taken on faith]` mean is in `docs/rules.md`. A section named in quotes
+is found by the map in the root file; "appendix, item N" is in
+`docs/origins.md`.
 
 
 **Least privilege.** `[inherited]` Knowing an identifier grants no rights.

@@ -1,18 +1,28 @@
-# Debt
+# 17. Debt
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-The register for the "debt" section of the root file. The rules are there,
-the rows are here. Requirements for a row: **a price and a trigger
-condition**; a row without them is invalid and is deleted at the next
-revision ("documentation").
+**Debt has a trigger condition**, `[inherited]` otherwise it lives forever
+and becomes an ornament of the register (`docs/debt.md`): "we fix it at the
+third user of the file", "at the first failure on the live system".
+
+**The price of debt is checked, not inherited.** `[inherited]` Debt with an
+inflated price is indistinguishable from real debt — both look like "bearable
+for now": before citing the price, recompute it (appendix, item 11); and
+debt whose price cannot be named today is not debt but a habit of writing
+things down.
+
+## The register
+
+Requirements for a row: **a price and a trigger condition**; a row without
+them is invalid and is deleted at the next revision ("documentation").
 
 Here is what was deferred deliberately. A rule that is deliberately
-**violated** lives not here but in the root file's non-compliance table.
-A missing check is debt while its tool cannot exist yet. Once the stack is
-chosen, an empty cell in `docs/stacks.md` is a review question, not a
-violation; a check that a checklist stage names and that is still missing
-after that stage is a violation and moves there.
+**violated** lives not here but in the non-compliance table
+(`docs/non-compliance.md`). A missing check is debt while its tool cannot
+exist yet. Once the stack is chosen, an empty cell in `docs/stacks.md` is a
+review question, not a violation; a check that a checklist stage names and
+that is still missing after that stage is a violation and moves there.
 
 | debt | price today | price later | trigger condition |
 |---|---|---|---|

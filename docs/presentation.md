@@ -2,11 +2,11 @@
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-Moved out of the root rules file: the root keeps the rule names and a link
-here. Checks, limits and tags are here; **what `[verified]`, `[inherited]`,
-`[taken on faith]` mean and how they are promoted is in the root file's
-header**. References like "section" and "appendix, item N" point there too,
-as do the checklists and the non-compliance table.
+The names of these rules are in `.claude/rules/presentation.md`: Claude Code
+loads that list when it opens such code. What the tags `[verified]`,
+`[inherited]` and `[taken on faith]` mean is in `docs/rules.md`. A section
+named in quotes is found by the map in the root file; "appendix, item N" is in
+`docs/origins.md`.
 
 
 `[taken on faith]` — the whole section.
@@ -16,13 +16,12 @@ The log ("observability") is for the engineer, a notification
 person right now, in response to their action. Three different capabilities,
 each with its own single entry point ("one capability").
 
-**Nothing prints on its own.**
-A use case returns a **result**, not a string and certainly not a finished
-screen. Printing is done by a presenter called at the boundary, never by
-the use case. Direct
-printing from a use case is forbidden by a linter ("observability" — the
-same ban): a use case that printed on its own can neither be tested without
-capturing output, nor reused in another channel, nor translated ("language").
+**Nothing prints on its own.** A use case returns a **result**, not a string
+and certainly not a finished screen. Printing is done by a presenter called at
+the boundary, never by the use case. Direct printing from a use case is
+forbidden by a linter ("observability" — the same ban): a use case that
+printed on its own can neither be tested without capturing output, nor reused
+in another channel, nor translated ("language").
 
 **The channel is an adapter; the form is its concern.** One result, many
 representations: a messenger message, an HTML page, an API JSON response, a
@@ -55,10 +54,10 @@ for.
 - **an empty reply is a reply too:** "nothing found" and what to do next, not
   a blank screen and not silence.
 
-**An error is rendered as carefully as a success.**
-To a person — what happened and what to do; to the engineer — an incident
-identifier (`correlation_id`, "observability") under which the details sit
-in the log. A stack trace and internal names never go outside ("security").
+**An error is rendered as carefully as a success.** To a person — what
+happened and what to do; to the engineer — an incident identifier
+(`correlation_id`, "observability") under which the details sit in the log. A
+stack trace and internal names never go outside ("security").
 
 **Checked by tests, not by eye.** The presenter is an ordinary testable type: a
 result in, a representation out. Snapshot comparison for every channel, for an

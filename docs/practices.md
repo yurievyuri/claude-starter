@@ -2,9 +2,9 @@
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-The load-bearing rules from this file are lifted into the root rules file as
+The load-bearing rules from this file are lifted into the rules as
 `[inherited]` with incident records (appendix, items 14–18); this file keeps the
-full failure stories and the tooling-level practices that stay below the root's
+full failure stories and the tooling-level practices that stay below the rules'
 altitude. When one of these bites again in this project, the record moves to
 `docs/findings.md` and the tag is promoted — same mechanics as every rule.
 Where this file and the rules differ, the rules win.
@@ -134,7 +134,7 @@ ritual we ban in test selection.
 
 **The digest layer compresses; it never decides.** "Three failures look flaky,
 calling it green" from the cheap layer is the mutation-report incident all over
-again (root file, appendix, item 7). A digest that loses a failure is worse
+again (appendix, item 7). A digest that loses a failure is worse
 than no digest. Closure verdicts stay with the decider; residual risk is
 named per the reporting rules below.
 

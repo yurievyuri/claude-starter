@@ -1,8 +1,8 @@
 # Instructions for the reader
 
-The attached files are every other file in this folder, 19
-in all: `CLAUDE.starter.md` and `docs/`. Read each of them in full before
-you answer. Do not look outside this folder: no other branch, no
+The attached files are every other file in this folder, 48
+in all: `CLAUDE.starter.md`, `.claude/rules/` and `docs/`. Read each of them in full
+before you answer. Do not look outside this folder: no other branch, no
 history, no web search.
 
 You are reading the project's rules as a person who has just joined it. You
