@@ -6,6 +6,14 @@ fixes that leave the requirements as they were raise the third. Version 1.0
 comes when a real project has been built on these rules; from then on a
 change that breaks an adopted project raises the first.
 
+## 0.5.1 · 29 December 2026
+
+- `README.md`: what the rules do between two releases, a block of facts, and
+  answers to four questions. One of them says plainly that the root is over
+  five times the length Anthropic advises for a `CLAUDE.md`. Claims that went
+  further than the rules do are corrected.
+- The linter's test no longer depends on GNU `sed -i`.
+
 ## 0.5.0 · 29 December 2026
 
 Versioning of the code while it is being written, and its progress,
@@ -221,6 +229,6 @@ The first edition in English. It has not been used on a project yet.
   `docs/cold-review-log.md`.
 - Licenses: CC BY 4.0 for the rules and skills, MIT for `scripts/`.
 - The `start-project` skill was run once on an empty project. It told the
-  executor to delete the whole web application set when there is no
-  browser client, against `docs/security.md`; the skill now names the three
-  rules that go.
+  executor to delete the whole web application set when there is no browser
+  client, against `docs/security.md`; the skill now names the three rules that
+  go.

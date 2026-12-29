@@ -25,13 +25,13 @@ expect() {
 
 fresh; expect "clean copy passes" 0 "0 errors"
 
-fresh; sed -i 's/^## 17\. Debt/## Debt/' "$TMP/c/CLAUDE.starter.md"
+fresh; sed -i.bak 's/^## 17\. Debt/## Debt/' "$TMP/c/CLAUDE.starter.md"
 expect "missing section" 1 "section 17 is missing"
 
-fresh; sed -i 's/(appendix, item 1)\./(appendix, item 41)./' "$TMP/c/CLAUDE.starter.md"
+fresh; sed -i.bak 's/(appendix, item 1)\./(appendix, item 41)./' "$TMP/c/CLAUDE.starter.md"
 expect "dangling appendix reference" 1 "appendix item 41 does not exist"
 
-fresh; sed -i 's/^- Health is a route, not a guess$/- Health is a road, not a guess/' \
+fresh; sed -i.bak 's/^- Health is a route, not a guess$/- Health is a road, not a guess/' \
   "$TMP/c/CLAUDE.starter.md"
 expect "pointer name without a rule" 1 "no rule named 'Health is a road"
 
@@ -44,7 +44,7 @@ expect "over-wide line" 1 "wide (limit 84)"
 fresh; printf '\n\xd0\x9f\xd1\x80\xd0\xb8\xd0\xb2\xd0\xb5\xd1\x82\n' >> "$TMP/c/docs/users.md"
 expect "non-English text" 1 "Cyrillic text"
 
-fresh; sed -i 's/^- \[ \] modules with inward/- [x] modules with inward/' \
+fresh; sed -i.bak 's/^- \[ \] modules with inward/- [x] modules with inward/' \
   "$TMP/c/CLAUDE.starter.md"
 expect "a ticked checklist item passes" 0 "0 errors"
 
@@ -52,14 +52,14 @@ fresh; mkdir -p "$TMP/c/docs/adr"
 printf '# \xd0\xa1\xd1\x82\xd0\xb5\xd0\xba\n' > "$TMP/c/docs/adr/0001-stack.md"
 expect "non-English ADR" 1 "Cyrillic text"
 
-fresh; sed -i '/^\*Author/d' "$TMP/c/docs/users.md"
+fresh; sed -i.bak '/^\*Author/d' "$TMP/c/docs/users.md"
 expect "missing author line" 1 "author line appears 0 times"
 
-fresh; sed -i 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited\]`/**A commit is not done until it is pushed.** `[verified]`/' \
+fresh; sed -i.bak 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited\]`/**A commit is not done until it is pushed.** `[verified]`/' \
   "$TMP/c/docs/workflow.md"
 expect "verified without findings" 1 "docs/findings.md does not exist"
 
-sed -i 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited\]`/**A commit is not done until it is pushed.** `[verified]`/' \
+sed -i.bak 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited\]`/**A commit is not done until it is pushed.** `[verified]`/' \
   "$TMP/c/docs/workflow.md"
 printf '# Findings\n\n## Incidents\n\n## Revisions\n\n2026-01-01: none\n' > "$TMP/c/docs/findings.md"
 expect "verified without an incident" 1 "holds no dated entry"
@@ -69,7 +69,7 @@ expect "verified with an incident passes" 0 "0 errors"
 fresh; printf '\n**A planted rule with a broken tag.** `[taken on\nfaith]` Text.\n' >> "$TMP/c/docs/users.md"
 expect "origin tag split across lines" 1 "origin tag is split across two lines"
 
-fresh; sed -i 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited\]`/**A commit is not done until it is pushed.**/' \
+fresh; sed -i.bak 's/^\*\*A commit is not done until it is pushed\.\*\* `\[inherited\]`/**A commit is not done until it is pushed.**/' \
   "$TMP/c/docs/workflow.md"
 expect "rule without a tag (warning)" 0 "rule paragraph without an origin tag"
 
@@ -81,11 +81,11 @@ expect "a section tag covers its rules" 0 "0 errors, 0 warnings"
 fresh; printf '\n**A planted rule with a tag of its own.** `[verified]` Text.\n' >> "$TMP/c/docs/api-contract.md"
 expect "a rule's own tag overrides the section's" 1 "docs/findings.md does not exist"
 
-fresh; sed -i '0,/`\[taken on faith\]` — the whole section/s//`[verified]` — the whole section/' \
+fresh; sed -i.bak '0,/`\[taken on faith\]` — the whole section/s//`[verified]` — the whole section/' \
   "$TMP/c/docs/api-contract.md"
 expect "a verified tag on a whole section" 1 "docs/findings.md does not exist"
 
-fresh; sed -i 's/^\(\*\*Current version:\*\*\) [0-9.]*[0-9]/\1 99.0.0/' "$TMP/c/README.md"
+fresh; sed -i.bak 's/^\(\*\*Current version:\*\*\) [0-9.]*[0-9]/\1 99.0.0/' "$TMP/c/README.md"
 expect "README and CHANGELOG disagree on the version" 1 "is not the top entry"
 
 # The task package holds the ADR that was named, not one with a similar name.
