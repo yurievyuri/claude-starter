@@ -32,6 +32,9 @@ win where they differ. A part is closed when all of the following hold.
    says the part is closed, names the last commit of its code and the next
    step, and keeps what was tried and dropped. This is a commit of its own,
    documents only.
+8. **Incidents.** If this part fixed or met an incident on a live project, its
+   three lines are in `docs/findings.md`, and the `field-report` skill has
+   drafted a report or the entry says why there is none.
 
 Match the effort to what changed: an edit with no executable code needs no
 test run.

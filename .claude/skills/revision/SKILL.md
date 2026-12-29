@@ -29,7 +29,9 @@ Start with `python3 scripts/lint-rules.py` and note the root's line count.
    root if there is one.
 5. **Weight and drift.** The root's size against the threshold of 200 lines;
    do the paths in `.claude/rules/` still match the code; the number
-   of questions in the last cold review against the one before.
+   of questions in the last cold review against the one before. Run
+   `python3 scripts/field-report.py --pending`; for each incident it names,
+   use the `field-report` skill.
 
 Then the calendar the keeper runs: restore-from-backup check, contract run
 against third-party APIs, dependency updates, cold review. A missed date is

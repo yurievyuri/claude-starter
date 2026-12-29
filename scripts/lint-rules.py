@@ -54,7 +54,8 @@ CHECK = re.compile(r"\*\*(?:[Cc]hecked\s+by|Two\s+checks|The\s+check\s+is\s+auto
 # Documents a project writes for itself; the starter does not ship them.
 PROJECT_DOCS = ("structure.md", "capabilities.md", "architecture.md",
                 "prior-art.md", "findings.md", "runbook.md",
-                "events-catalog.md", "brief-*.md", "plan-*.md")
+                "events-catalog.md", "brief-*.md", "plan-*.md",
+                "field-report-*.md")
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
 STATS = "--stats" in sys.argv[1:]
 REPO = Path(args[0] if args else ".").resolve()

@@ -154,4 +154,87 @@ else
   echo "ok:   adopt refuses to overwrite"
 fi
 
+# A field report leaves only from a live project, and without private data.
+report() { # report <file> [sed expression] - a good report, then spoiled
+  cat > "$TMP/f/docs/$1" <<'R'
+# Field report
+
+- kind: refuted
+- rule: The external step
+- file: docs/events.md
+- version: Claude Starter
+- live since: 2026-02-01
+- incident: 2026-03-02
+- tried since: 2026-03-05
+- stack: PHP, PostgreSQL
+- sent: no
+
+## What broke
+
+A charge was repeated after a timeout.
+
+## What the rule did
+
+Nothing: the reconciliation read the wrong state.
+
+## What to change
+
+Name the state that the reconciliation reads.
+R
+  [[ -z "${2:-}" ]] || sed -i.bak "$2" "$TMP/f/docs/$1"
+}
+# field <name> <exit-code> <message-substring> <argument>
+field() {
+  local out code
+  out="$(cd "$TMP/f" && python3 scripts/field-report.py "$4" 2>&1)"; code=$?
+  if [[ $code -ne $2 ]] || ! grep -qF -- "$3" <<<"$out"; then
+    echo "FAIL: report: $1 (exit $code, wanted $2 and '$3')"; FAILED=1
+  else
+    echo "ok:   report: $1"
+  fi
+}
+tag() { GIT_COMMITTER_DATE="$2T12:00:00" git -C "$TMP/f" -c user.name=t \
+  -c user.email=t@t tag -a "$1" -m "$1"; }
+R=docs/field-report-2026-03-02-charge.md
+mkdir -p "$TMP/f"; bash "$SRC/scripts/adopt.sh" "$TMP/f" >/dev/null
+sed -i.bak 's/, adopted [0-9-]*/, adopted 2026-01-15/' "$TMP/f/CLAUDE.md"
+git -C "$TMP/f" init -q; git -C "$TMP/f" remote add origin https://github.com/acme-ltd/paydesk.git
+git -C "$TMP/f" -c user.name=t -c user.email=t@t commit -q --allow-empty -m start
+printf '# Findings\n\nField reports: on\n\n## Incidents\n\n- 2026-03-02: double charge. The external step.\n- 2026-03-09: a typo.\n  not reported: no rule is concerned\n- 2026-04-01: a lost job.\n- 2025-12-01: before the rules.\n  not reported: the rules came later\n' \
+  > "$TMP/f/docs/findings.md"
+report "${R#docs/}"; field "without tags the dates are a statement" 0 "statement%3A%20live%20since%2C%20tried%20since" "$R"
+tag v1.0.0 2026-02-01
+field "a wording that no release went out with" 1 "has not been tried on the live project" "$R"
+tag v1.0.1 2026-03-10; field "a good report gets a link" 0 "claude-starter/issues/new?title=" "$R"
+field "incidents without a report" 0 "4 incidents, 1 to look at" --pending
+if python3 "$TMP/f/scripts/lint-rules.py" "$TMP/f" >/dev/null; then
+  echo "ok:   report: the linter accepts it in docs/"
+else
+  echo "FAIL: report: the linter accepts it in docs/"; FAILED=1
+fi
+report "${R#docs/}" 's/^- incident: .*/- incident: 2026-03-03/'
+field "an incident that is not in the log" 1 "has no incident dated 2026-03-03" "$R"
+report "${R#docs/}" 's/^- live since: .*/- live since: 2026-03-04/'
+field "an incident before the project was live" 1 "older than the live project" "$R"
+report "${R#docs/}" 's/^- rule: .*/- rule: The internal step/'
+field "a rule that does not exist" 1 "no rule named 'The internal step'" "$R"
+report "${R#docs/}" 's/^A charge was/Anna@client.example: a charge was/'
+field "an e-mail address" 1 "an e-mail address" "$R"
+report "${R#docs/}" 's/^A charge was/In PayDesk a charge was/'
+field "the name of the project" 1 "the name of the project or its owner: paydesk" "$R"
+report "${R#docs/}" 's/^A charge was/On www.client.com a charge was/'
+field "a site without https" 1 "a site: www.client.com" "$R"
+report "${R#docs/}" 's/^A charge was/AKIAIOSFODNN7EXAMPLE: a charge was/'
+field "a short key" 1 "something like a key" "$R"
+report "${R#docs/}" 's/^A charge was/Card 4111 1111 1111 1111: a charge was/'
+field "a card number" 1 "a phone, a card or an account" "$R"
+report "${R#docs/}" 's/^- rule: .*/- rule: The external/'
+field "a piece of a rule's name" 1 "no rule named 'The external'" "$R"
+report "${R#docs/}" 's/^- live since: .*/- live since: 2025-01-01/; s/^- incident: .*/- incident: 2025-12-01/'
+field "an incident before the rules were adopted" 1 "it says nothing about them" "$R"
+report "${R#docs/}"; printf -- '- 2026-03-02: a second one the same day.\n' >> "$TMP/f/docs/findings.md"
+field "a second incident of the same day is not lost" 0 "5 incidents, 3 to look at" --pending
+report "${R#docs/}"; sed -i.bak 's/^Field reports: on/Field reports: off/' "$TMP/f/docs/findings.md"
+field "the owner said no" 1 "field reports are off" "$R"
+
 exit $FAILED

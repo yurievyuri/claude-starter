@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Copy the rules into a project: the root as CLAUDE.md, docs/, the
-# name lists of .claude/rules/, the two scripts, the skills and the cold-review command. Nothing is overwritten.
+# name lists of .claude/rules/, the three scripts, the skills and the cold-review command. Nothing is overwritten.
 #
 # Usage: scripts/adopt.sh <project-dir>
 set -euo pipefail
@@ -10,7 +10,7 @@ DST="${1:?usage: scripts/adopt.sh <project-dir>}"
 DST="$(cd "$DST" && pwd)"
 [[ "$DST" != "$SRC" ]] || { echo "target is the starter itself" >&2; exit 1; }
 
-FILES=(scripts/lint-rules.py scripts/cold-review.sh
+FILES=(scripts/lint-rules.py scripts/cold-review.sh scripts/field-report.py
        .claude/commands/cold-review.md)
 while IFS= read -r f; do FILES+=("$f"); done < <(
   cd "$SRC" && find docs -maxdepth 1 -name '*.md' | sort

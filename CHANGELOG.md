@@ -6,6 +6,21 @@ fixes that leave the requirements as they were raise the third. Version 1.0
 comes when a real project has been built on these rules; from then on a
 change that breaks an adopted project raises the first.
 
+## 0.7.0 · 29 December 2026
+
+A live project sends back what it has learnt about the rules:
+
+- New rule, "documentation": an incident on a live project that concerns a rule
+  becomes a field report. A new wording is proposed only after a release has
+  gone out with it.
+- New skill `field-report` and `scripts/field-report.py`. Drafting and checking
+  are automatic; sending is not: the project's owner reads the text and submits
+  it on GitHub.
+- `CONTRIBUTING.md` says how a report changes a rule and its tag. The author
+  approves every contribution; a release with one he has not approved is refused.
+- New item before the first user: the owner decides whether reports may leave
+  the project.
+
 ## 0.6.0 · 29 December 2026
 
 The main file is 116 lines instead of 1,134. What a rule asks for has not

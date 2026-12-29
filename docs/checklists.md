@@ -52,6 +52,7 @@ the first route — and a rule's own earlier trigger wins:
 - [ ] base locale `en`; linter on strings in the interface ("language")
 - [ ] "alive" and "ready" are separate routes ("observability")
 - [ ] `scripts/lint-rules.py` runs in CI: links intact, tags present ("origin tags")
+- [ ] the owner has decided whether reports about the rules may leave the project: "Field reports: on" or "off" in `docs/findings.md` ("documentation")
 
 **Before the first deploy** — without this nothing can be shown outside:
 

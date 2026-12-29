@@ -9,14 +9,14 @@ Claude Starter is a set of engineering rules for Claude Code, ready to become
 your project's `CLAUDE.md`. A rule here is named by the damage it prevents,
 not by a principle, and says what catches that damage. Not every rule gets
 there yet: at least ten names still state a principle, and some rules rest on
-review alone. The rules come with the documents they point to, six skills that
+review alone. The rules come with the documents they point to, seven skills that
 run their procedures, and a linter that keeps the rules themselves intact.
 Claude Starter doesn't write your code linters, and nobody has measured yet
 whether projects built on it go better.
 
 *Author — [yurev.uk](https://yurev.uk), [codelot.uk](https://codelot.uk) · Telegram [@yurievyuri](https://t.me/yurievyuri).*
 
-**Current version:** 0.6.0, 29 December 2026. See [what changed](CHANGELOG.md)
+**Current version:** 0.7.0, 29 December 2026. See [what changed](CHANGELOG.md)
 and [how to change a rule](CONTRIBUTING.md).
 
 ## What changes in a rule
@@ -50,7 +50,7 @@ Claude Code.
    ```
 
    It copies the main file as `CLAUDE.md`, the `docs/` folder, the rule lists
-   in `.claude/rules/`, two scripts, the skills and the two licence notices,
+   in `.claude/rules/`, three scripts, the skills and the two licence notices,
    and writes the version of the rules at the top of `CLAUDE.md`. It
    overwrites nothing: if one of those files already exists, it stops before
    copying anything.
@@ -87,6 +87,23 @@ change the version and the commit at the top of `CLAUDE.md` and run the
 linter. You can give this to Claude Code: "move our rules to the newer version
 by this diff, keep our deletions and edits".
 
+### Send back what your project has learnt
+
+No project has been built on these rules yet, so an incident on yours says more
+about a rule than any review. When one is written in `docs/findings.md`, Claude
+Code drafts a field report: did the rule hold, fail, do the damage itself, or was
+there no rule? A new wording is proposed only after you have made a release with
+it.
+
+`scripts/field-report.py` checks the draft and prints a link to a filled-in
+GitHub issue. It sends nothing. You read the text and submit it, because the page
+is public and the script can't recognise your clients' names. To switch reports
+off, write "Field reports: off" in `docs/findings.md`.
+
+The author of the rules approves every contribution himself; nothing gets in
+automatically. What happens to a report is in
+[the contributing guide](CONTRIBUTING.md).
+
 ## What you get
 
 | Part | What it is |
@@ -115,7 +132,7 @@ rules](docs/workflow.md):
 
 ## Claude Starter: facts and figures
 
-Checked on 29 December 2026, version 0.6.0.
+Checked on 29 December 2026, version 0.7.0.
 
 - **What it is:** Claude Starter is a free set of engineering rules for Claude
   Code, written by [Yura Yurev](https://yurev.uk/). The texts are under
@@ -144,6 +161,7 @@ Describe the task in your own words, or call a skill by name.
 | `close-part` | The code of one part is written | Tests, a live run, a mutation run and a report that names what was not checked |
 | `rule-change` | You want to add, change or delete a rule | The edit, and a clean linter run |
 | `revision` | Once a quarter | A five-item pass over the rules and an entry in `docs/findings.md` |
+| `field-report` | An incident on your live project concerned a rule | A checked text about it and a link that opens it as an issue here |
 
 A skill only sets the order of work. The rule it follows is written once, in
 the rules, and where the two differ, the rules are right.
@@ -190,16 +208,16 @@ The counts on 29 December 2026, from `lint-rules.py --stats`:
 
 | What was counted | Number |
 |---|---|
-| Rule paragraphs that carry an origin tag | 167 |
+| Rule paragraphs that carry an origin tag | 168 |
 | of them `[inherited]` from two earlier projects | 54 |
-| of them `[taken on faith]` | 113 |
-| Explicit "checked by" markers | 67 |
+| of them `[taken on faith]` | 114 |
+| Explicit "checked by" markers | 68 |
 
-Of the six skills, only `start-project` has been run: three times, on an
+Of the seven skills, only `start-project` has been run: three times, on an
 empty project with Claude Code 2.1.358, and not in full. Its step "before
 the first line" was skipped and its version check had no network. Every run
-found defects in the skill; it has not been run since the third fix. The
-other five have not been run.
+found defects in the skill; it has not been run since the third fix. The other
+six have not been run.
 
 Two more things follow from the table. Fewer than half of the rules name
 their check in a marked line; the rest name it inside the text or rest on
@@ -215,7 +233,9 @@ table of rules that are knowingly not met. Many of the answers were read again
 by separate runs, which found real defects in them; the last round after
 reviews 3, 4 and 5 was not. The rules added since, on versions, commits and
 the progress log, were read by one separate run each: five and six findings,
-all fixed, and nobody has read the fixes. [The review
+all fixed, and nobody has read the
+fixes. The rule on field reports and its script have been checked only by the
+assistant that wrote them. [The review
 log](docs/cold-review-log.md) covers the five reviews and says how cold each
 reading was.
 
@@ -309,16 +329,20 @@ scripts/
   test-lint-rules.sh         plants defects to prove the linter catches them
   adopt.sh                   copies the rules into a project
   cold-review.sh             headless cold review runner
+  field-report.py            checks a report about a rule before it leaves
 .claude/
   rules/                     lists of rule names, loaded by the opened file
-  skills/                    the six skills
+  skills/                    the seven skills
   commands/cold-review.md
-.github/workflows/lint-rules.yml
+.github/
+  workflows/lint-rules.yml
+  ISSUE_TEMPLATE/field-report.md
 .githooks/pre-push           the same two checks before a push
 ```
 
 Your project writes its own `docs/structure.md`, `docs/capabilities.md`,
-`docs/findings.md`, `docs/prior-art.md`, decision records, briefs and plans.
+`docs/findings.md`, `docs/prior-art.md`, decision records, briefs, plans and
+field reports.
 They are not here: they describe your code, not the rules.
 
 ## License
